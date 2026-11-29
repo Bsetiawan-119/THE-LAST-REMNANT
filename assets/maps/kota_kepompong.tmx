@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Stage 1: Kota Kepompong (dibangkitkan tools/generate_stage1_assets.py, PJ Iqbal). Buka & edit di Tiled. -->
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="80" height="44" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="124">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="80" height="44" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="125">
  <properties>
   <property name="displayName" value="Kota Kepompong"/>
   <property name="stage" value="1"/>
@@ -420,12 +420,17 @@
     <property name="sprite" value="rubble_gate"/>
    </properties>
   </object>
-  <object id="27" name="ke_perpustakaan" x="544" y="672" width="16" height="16">
-   <properties>
-    <property name="kind" value="exit"/>
-    <property name="nextMap" value="maps/perpustakaan_arsip.tmx"/>
-    <property name="label" value="Menuju Perpustakaan Arsip"/>
-   </properties>
-  </object>
- </objectgroup>
-</map>
+    <object id="27" name="ke_perpustakaan" x="544" y="672" width="16" height="16">
+     <properties>
+      <property name="kind" value="exit"/>
+      <property name="nextMap" value="maps/perpustakaan_arsip.tmx"/>
+      <property name="label" value="Menuju Perpustakaan Arsip"/>
+     </properties>
+    </object>
+    <object id="124" name="ruang_no17" x="1072" y="80" width="192" height="240">
+     <properties>
+      <property name="kind" value="room"/>
+     </properties>
+    </object>
+   </objectgroup>
+  </map>

@@ -15,7 +15,6 @@ public final class Constants {
 
     // --- identitas game ---
     public static final String TITLE = "The Last Remnant";
-    public static final String VERSION = "v0.2.0 - Prototype W2";
     public static final String CREDIT = "Kelompok 7 - Final Project OOP";
 
     // --- resolusi virtual ---

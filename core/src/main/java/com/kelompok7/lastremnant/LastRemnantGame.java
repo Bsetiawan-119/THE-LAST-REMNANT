@@ -14,6 +14,8 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.kelompok7.lastremnant.assets.GameAssets;
+import com.kelompok7.lastremnant.save.LocalSaveStore;
+import com.kelompok7.lastremnant.save.SaveStore;
 import com.kelompok7.lastremnant.screens.MainMenu;
 
 /** Kelas utama. Memegang aset & SpriteBatch bersama, lalu membuka MainMenu. */
@@ -21,11 +23,13 @@ public class LastRemnantGame extends Game {
 
     private GameAssets assets;
     private SpriteBatch batch;
+    private SaveStore saveStore;
 
     @Override
     public void create() {
         assets = new GameAssets();
         assets.loadAll();
+        saveStore = new LocalSaveStore();
         batch = new SpriteBatch();
         setScreen(new MainMenu(this));
     }
@@ -63,7 +67,9 @@ public class LastRemnantGame extends Game {
     public SpriteBatch getBatch() {
         return batch;
     }
-
+    public SaveStore getSaveStore() {
+        return saveStore;
+        }
     @Override
     public void dispose() {
         Screen s = getScreen();

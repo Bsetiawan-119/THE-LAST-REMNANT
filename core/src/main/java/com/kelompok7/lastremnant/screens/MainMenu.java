@@ -138,7 +138,6 @@ public class MainMenu extends ScreenAdapter {
         }
 
         Table footer = new Table();
-        footer.add(new Label(Constants.VERSION, st.dim)).left().expandX();
         footer.add(new Label(Constants.CREDIT, st.dim)).right();
 
         root.top().left();

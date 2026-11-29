@@ -70,6 +70,9 @@ public class ExplorationState implements GameState {
             case Keys.TAB:
                 screen.openJournal();
                 return true;
+            case Keys.F5:
+                screen.saveGame();
+                return true;
             case Keys.ESCAPE:
                 // sementara: langsung ke menu. W4 diganti PauseState (menu jeda)
                 screen.returnToMenu();

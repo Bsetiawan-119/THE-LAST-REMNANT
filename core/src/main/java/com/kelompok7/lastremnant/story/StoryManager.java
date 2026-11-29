@@ -54,7 +54,11 @@ public class StoryManager implements FlagQuery {
     public int getFlagCount() {
         return flags.size;
     }
-
+    public Array<String> getFlags() {                  // ← TEMPEL INI
+        Array<String> out = new Array<>(flags.size);
+        for (String flag : flags) out.add(flag);
+        return out;
+    }
     // ------------------------------------------------------------------ objective
 
     public void setObjective(String objective) {

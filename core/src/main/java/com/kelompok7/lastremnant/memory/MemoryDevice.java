@@ -70,6 +70,17 @@ public class MemoryDevice {
     public int getScannedCount() {
         return scanned.size;
     }
+    // Daftar gema yang sudah dipindai, untuk disimpan.
+    public Array<String> getScannedIds() {
+        Array<String> out = new Array<>(scanned.size);
+        for (String id : scanned) out.add(id);
+        return out;
+    }
+
+    // Tandai gema sudah dipindai saat memuat simpanan.
+    public void restoreScanned(String echoId) {
+        if (echoId != null && !echoId.isEmpty()) scanned.add(echoId);
+    }
 
     // ------------------------------------------------------------------ fragmen
 

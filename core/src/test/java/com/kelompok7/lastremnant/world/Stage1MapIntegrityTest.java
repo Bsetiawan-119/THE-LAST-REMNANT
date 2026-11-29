@@ -185,7 +185,7 @@ public class Stage1MapIntegrityTest {
                     assertNotNull(o.name + ": dialogueId kosong", o.props.get("dialogueId"));
                     break;
                 case "player": case "marker": case "dummy": case "enemy": case "hiding":
-                case "checkpoint": case "exit":
+                case "checkpoint": case "exit": case "room":
                     break;
                 default:
                     fail(o.name + ": kind tidak dikenal '" + o.kind + "'");
