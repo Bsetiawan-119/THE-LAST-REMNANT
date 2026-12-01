@@ -31,7 +31,6 @@ import com.kelompok7.lastremnant.ui.UiStyles;
 import com.kelompok7.lastremnant.util.Constants;
 
 public class MainMenu extends ScreenAdapter {
-    private static final String[] ITEMS = {"MULAI", "KONTROL", "KELUAR"};
     private static final int MOTES = 48;
 
     private final LastRemnantGame game;
@@ -57,6 +56,11 @@ public class MainMenu extends ScreenAdapter {
     private final float[] moteSpeed = new float[MOTES];
     private final float[] motePhase = new float[MOTES];
 
+    private final Array<String> items = new Array<>();
+    private final Table menu = new Table();
+    private Label statusLabel;
+    private Label noticeLabel;
+    private boolean confirmNew;
     private int selected;
     private float time;
     private boolean leaving;
@@ -68,7 +72,7 @@ public class MainMenu extends ScreenAdapter {
         this.st = new UiStyles(assets);
         this.stage = new Stage(new FitViewport(Constants.UI_WIDTH, Constants.UI_HEIGHT), batch);
 
-        sky = assets.region("menu_sky");
+        sky = assets.region(game.isLastDream() ? "menu_sky_dream" : "menu_sky");
         far = assets.texture("menu_far");
         near = assets.texture("menu_near");
         far.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.ClampToEdge);
@@ -86,22 +90,57 @@ public class MainMenu extends ScreenAdapter {
         root.setFillParent(true);
         root.pad(24, 40, 18, 40);
 
-        Label shadow = new Label("THE LAST REMNANT", new Label.LabelStyle(st.font, UiStyles.INK));
+        String titleText = game.isLastDream() ? "THE LAST DREAM" : "THE LAST REMNANT";
+        Label shadow = new Label(titleText, new Label.LabelStyle(st.font, UiStyles.INK));
         shadow.setFontScale(3f);
-        Label title = new Label("THE LAST REMNANT", st.warm);
+        Label title = new Label(titleText, st.warm);
         title.setFontScale(3f);
         Container<Label> shadowBox = new Container<>(shadow).padLeft(3).padTop(3);
         Stack titleStack = new Stack(shadowBox, new Container<>(title).padRight(3).padBottom(3));
 
         Table titleBlock = new Table();
-        titleBlock.add(titleStack).left().row();
+        if (game.isLastDream()) {
+            TextureRegion logo = assets.region("logo_dream");
+            titleBlock.add(new Image(logo)).size(logo.getRegionWidth(), logo.getRegionHeight()).left().row();
+        } else {
+            titleBlock.add(titleStack).left().row();
+        }
         titleBlock.add(new Label("Sebelum semuanya terlupakan.", st.body)).left().padTop(2).padLeft(2);
 
-        Table menu = new Table();
-        for (int i = 0; i < ITEMS.length; i++) {
+        rebuildMenu();
+
+        statusLabel = new Label("", st.dim);
+        noticeLabel = new Label("", st.accent);
+        Table footer = new Table();
+        footer.add(statusLabel).left().expandX();
+        footer.add(new Label(Constants.CREDIT, st.dim)).right();
+
+        root.top().left();
+        root.add(titleBlock).left().padTop(18).row();
+        root.add(menu).left().padTop(30).padLeft(6).expandY().top().row();
+        root.add(noticeLabel).left().padLeft(6).padBottom(6).row();
+        root.add(footer).growX().bottom();
+        stage.addActor(root);
+
+        buildControlsPanel();
+        select(0, false);
+        refreshStatus();
+    }
+
+    private void rebuildMenu() {
+        items.clear();
+        if (game.getSaveStore().hasAnySave()) items.add("LANJUTKAN");
+        items.add("MULAI BARU");
+        items.add("AKUN");
+        items.add("KONTROL");
+        items.add("KELUAR");
+        menu.clearChildren();
+        itemLabels.clear();
+        itemCursors.clear();
+        for (int i = 0; i < items.size; i++) {
             final int index = i;
             Image cursor = new Image(st.cursor);
-            Label label = new Label(ITEMS[i], st.body);
+            Label label = new Label(items.get(i), st.body);
             label.setFontScale(1.5f);
             label.setTouchable(Touchable.enabled);
             label.addListener(new ClickListener() {
@@ -122,25 +161,31 @@ public class MainMenu extends ScreenAdapter {
             itemCursors.add(cursor);
             itemLabels.add(label);
         }
+        if (selected >= items.size) selected = 0;
+        if (itemLabels.size > 0) select(selected, false);
+    }
 
-        Table footer = new Table();
-        footer.add(new Label(Constants.CREDIT, st.dim)).right();
-
-        root.top().left();
-        root.add(titleBlock).left().padTop(18).row();
-        root.add(menu).left().padTop(34).padLeft(6).expandY().top().row();
-        root.add(footer).growX().bottom();
-        stage.addActor(root);
-
-        buildControlsPanel();
-        select(0, false);
+    private void refreshStatus() {
+        if (statusLabel == null) return;
+        com.kelompok7.lastremnant.cloud.AccountService acc = game.getAccount();
+        String text;
+        if (!acc.isCloudAvailable()) text = "Mode offline (Supabase belum diatur)";
+        else if (acc.isLoggedIn()) text = "Akun: " + acc.getEmail();
+        else text = "Belum masuk akun - progres hanya di laptop ini";
+        String extra = acc.getStatus();
+        statusLabel.setText(UiStyles.escape(extra == null || extra.isEmpty() ? text : text + "  |  " + extra));
     }
 
     private void buildControlsPanel() {
         String[][] rows = {
                 {"W A S D / Panah", "Berjalan"},
                 {"E / Spasi / Enter", "Bicara, periksa, lanjut dialog"},
-                {"1 - 4", "Pilih jawaban dialog"},
+                {"1 - 5", "Pilih jawaban dialog"},
+                {"K", "Serang (pisau / pistol)"},
+                {"Q / 1 - 3", "Ganti senjata"},
+                {"R", "Isi ulang peluru"},
+                {"F / G", "Ambil / jatuhkan senjata"},
+                {"F5", "Simpan manual"},
                 {"J / Tab", "Buka jurnal"},
                 {"Esc", "Kembali ke menu"},
                 {"F11", "Layar penuh"},
@@ -179,6 +224,16 @@ public class MainMenu extends ScreenAdapter {
         }, stage);
         Gdx.input.setInputProcessor(mux);
         curtain.addAction(Actions.sequence(Actions.alpha(1f), Actions.fadeOut(0.9f)));
+        game.getAccount().setListener(acc -> {
+            if (leaving) return;
+            refreshStatus();
+            rebuildMenu();
+        });
+        game.restoreAccountOnce(() -> {
+            if (leaving) return;
+            refreshStatus();
+            rebuildMenu();
+        });
     }
 
     @Override
@@ -237,6 +292,7 @@ public class MainMenu extends ScreenAdapter {
 
     @Override
     public void hide() {
+        game.getAccount().setListener(null);
         Gdx.input.setInputProcessor(null);
     }
 
@@ -256,11 +312,11 @@ public class MainMenu extends ScreenAdapter {
         switch (keycode) {
             case Keys.W:
             case Keys.UP:
-                select((selected - 1 + ITEMS.length) % ITEMS.length, true);
+                select((selected - 1 + items.size) % items.size, true);
                 return true;
             case Keys.S:
             case Keys.DOWN:
-                select((selected + 1) % ITEMS.length, true);
+                select((selected + 1) % items.size, true);
                 return true;
             case Keys.ENTER:
             case Keys.NUMPAD_ENTER:
@@ -269,7 +325,7 @@ public class MainMenu extends ScreenAdapter {
                 activate();
                 return true;
             case Keys.ESCAPE:
-                select(ITEMS.length - 1, true);
+                select(items.size - 1, true);
                 return true;
             default:
                 return false;
@@ -287,15 +343,33 @@ public class MainMenu extends ScreenAdapter {
     }
 
     private void activate() {
-        switch (selected) {
-            case 0:
-                leaving = true;
-                assets.play("confirm", 0.8f, 1f);
-                curtain.clearActions();
-                curtain.addAction(Actions.sequence(Actions.fadeIn(0.7f),
-                        Actions.run(() -> game.changeScreen(new GameScreen(game)))));
+        String item = items.get(selected);
+        if (!"MULAI BARU".equals(item)) confirmNew = false;
+        switch (item) {
+            case "LANJUTKAN": {
+                com.kelompok7.lastremnant.save.SaveData data = game.getSaveStore().loadLatest();
+                if (data == null) {
+                    noticeLabel.setText("Simpanan tidak ditemukan.");
+                    rebuildMenu();
+                    return;
+                }
+                go(() -> new GameScreen(game, data));
                 break;
-            case 1:
+            }
+            case "MULAI BARU":
+                if (game.getSaveStore().hasAnySave() && !confirmNew) {
+                    confirmNew = true;
+                    assets.play("select", 0.6f, 0.8f);
+                    noticeLabel.setText("Progres lama akan dihapus. Pilih MULAI BARU sekali lagi untuk lanjut.");
+                    return;
+                }
+                game.getSaveStore().clearAll();
+                go(() -> new GameScreen(game));
+                break;
+            case "AKUN":
+                go(() -> new AccountScreen(game));
+                break;
+            case "KONTROL":
                 toggleControls(true);
                 break;
             default:
@@ -304,6 +378,13 @@ public class MainMenu extends ScreenAdapter {
                 curtain.addAction(Actions.sequence(Actions.fadeIn(0.35f), Actions.run(() -> Gdx.app.exit())));
                 break;
         }
+    }
+
+    private void go(java.util.function.Supplier<com.badlogic.gdx.Screen> next) {
+        leaving = true;
+        assets.play("confirm", 0.8f, 1f);
+        curtain.clearActions();
+        curtain.addAction(Actions.sequence(Actions.fadeIn(0.6f), Actions.run(() -> game.changeScreen(next.get()))));
     }
 
     private void toggleControls(boolean visible) {

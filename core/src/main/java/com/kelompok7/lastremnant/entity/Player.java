@@ -39,6 +39,7 @@ public class Player extends Entity {
         this.sprites = sprites;
     }
 
+    // iwan: [GERAK] kumpulkan arah dari tombol yang ditahan (bisa diagonal)
     public void move(float dirX, float dirY) {
         moveIntent.add(dirX, dirY);
     }
@@ -47,6 +48,7 @@ public class Player extends Entity {
         interactRequested = true;
     }
 
+    // iwan: [INTERAKSI] ambil lalu hapus permintaan interaksi supaya E tidak terpakai dua kali
     public boolean consumeInteractRequest() {
         boolean r = interactRequested;
         interactRequested = false;
@@ -115,6 +117,7 @@ public class Player extends Entity {
         updateMovement(delta);
     }
 
+    // iwan: [GERAK] inti gerak MC: arah dinormalkan, hadap diperbarui, posisi digeser dengan kecepatan x waktu
     private void updateMovement(float delta) {
         if (moveIntent.isZero()) {
             moving = false;
@@ -122,11 +125,13 @@ public class Player extends Entity {
             return;
         }
         moveIntent.nor();
+        // iwan: [GERAK] tentukan MC menghadap atas/bawah/kiri/kanan dari arah jalan
         facing = Direction.fromVector(moveIntent.x, moveIntent.y, facing);
 
         float startX = hitbox.x;
         float startY = hitbox.y;
         if (collision != null) {
+            // iwan: [GERAK] geser MC lewat CollisionSystem supaya tidak tembus tembok
             collision.move(hitbox, moveIntent.x * speed * delta, moveIntent.y * speed * delta, this);
         } else {
             hitbox.x += moveIntent.x * speed * delta;
@@ -148,10 +153,12 @@ public class Player extends Entity {
         if (shadow != null) {
             batch.draw(shadow, x - shadow.getRegionWidth() / 2f, y - 1);
         }
+        // iwan: [GERAK] pilih frame animasi jalan sesuai arah hadap
         TextureRegion frame = sprites.frame(facing, moving, stateTime);
         batch.draw(frame, x - frame.getRegionWidth() / 2f, y - 1);
     }
 
+    // iwan: [INTERAKSI] kotak kecil di depan MC; benda yang kena kotak ini bisa diinteraksi
     public Rectangle getInteractionProbe() {
         float reach = Constants.INTERACT_REACH;
         switch (facing) {

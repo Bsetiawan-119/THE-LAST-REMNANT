@@ -3,10 +3,11 @@
   "characters": [
     { "id": "zentra",        "name": "Zentra",          "sprite": "zentra",      "voice": 1.0 },
     { "id": "zentra_mask", "name": "Pria Bertopeng",  "sprite": "zentra_mask", "voice": 0.92 },
-    { "id": "exitium",     "name": "Sang Exitium",    "voice": 0.6, "style": "system" },
+    { "id": "exitium",     "name": "Sang Exitium",    "portrait": "portrait_exitium", "voice": 0.6, "style": "system" },
     { "id": "kruk",        "name": "Kruk",            "sprite": "kruk",        "voice": 1.32 },
+    { "id": "kruk_fused",  "name": "Kruk",            "portrait": "portrait_kruk_fused", "voice": 1.2 },
     { "id": "warga",       "name": "Warga",           "voice": 0.88,           "style": "echo" },
-    { "id": "kalpataru",   "name": "Kalpataru",       "voice": 0.65,           "style": "system" },
+    { "id": "kalpataru",   "name": "Kalpataru",       "portrait": "portrait_kalpataru", "voice": 0.65, "style": "system" },
     {
       "id": "sari", "name": "Bu Sari", "sprite": "sari", "voice": 1.18,
       "dialogues": [

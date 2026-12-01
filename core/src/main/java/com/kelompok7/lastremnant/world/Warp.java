@@ -60,6 +60,7 @@ public class Warp extends Entity implements Interactable {
         return s == null || s.trim().isEmpty() ? null : s.trim();
     }
 
+    // iwan: [PUZZLE] pintu ruangan terkunci sampai flag kunci (key_perunggu, key_perak, dst.) didapat
     public boolean isLocked() {
         return requiresFlag != null && (flags == null || !flags.hasFlag(requiresFlag));
     }
@@ -89,6 +90,7 @@ public class Warp extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [PUZZLE] pintu: kalau terkunci tampil teks terkunci, kalau tidak pindahkan MC ke ruangan tujuan
     public void interact(InteractionContext ctx) {
         if (isLocked()) {
             String text = lockedText != null ? lockedText : "Terkunci.";
@@ -96,6 +98,7 @@ public class Warp extends Entity implements Interactable {
             return;
         }
         ctx.teleportPlayer(targetX, targetY, targetFacing);
+        // iwan: [PUZZLE] pintu dengan trigger=wave memunculkan gelombang Penghapus saat keluar ruangan
         if (trigger != null) ctx.onWarpTrigger(trigger, targetX, targetY);
     }
 

@@ -25,7 +25,7 @@ import org.junit.Test;
 public class StoryDataIntegrityTest {
     private static final Set<String> KNOWN_ACTIONS =
             new HashSet<>(Arrays.asList("flag", "unflag", "objective", "device", "note", "sfx", "toast", "amulet",
-                    "stage", "checkpoint"));
+                    "stage", "checkpoint", "ending", "scene"));
     private static final Set<String> KNOWN_SFX =
             new HashSet<>(Arrays.asList("blip", "select", "confirm", "scan", "journal"));
 

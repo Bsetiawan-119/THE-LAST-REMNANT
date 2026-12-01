@@ -36,6 +36,7 @@ public final class CharacterInfo {
         this.rules = rules != null ? rules : new Array<>();
     }
 
+    // iwan: [INTERAKSI] cek aturan dialog di characters.json dari atas; yang syarat flag-nya cocok dipakai
     public String pickDialogue(FlagQuery flags) {
         for (DialogueRule r : rules) {
             if (Conditions.test(r.condition, flags)) return r.dialogueId;

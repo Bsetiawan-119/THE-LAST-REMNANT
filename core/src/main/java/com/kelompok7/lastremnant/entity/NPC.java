@@ -70,6 +70,7 @@ public class NPC extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [INTERAKSI] bicara dengan NPC (Bu Sari/Pak Darto): dialog dipilih dari flag, mis. sudah pindai 3 benda
     public void interact(InteractionContext ctx) {
         String dialogueId = info.pickDialogue(ctx.getStory());
         if (dialogueId == null) return;

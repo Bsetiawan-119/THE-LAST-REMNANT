@@ -131,6 +131,7 @@ public class PuzzleUI {
         if (canInput()) rotate(lock.getSelected());
     }
 
+    // iwan: [PUZZLE] klik/tekan: putar logika lambang lalu animasikan gambar -90 derajat
     public void rotate(int dial) {
         if (!canInput() || dial < 0 || dial >= lock.getDialCount()) return;
         lock.select(dial);
@@ -146,6 +147,7 @@ public class PuzzleUI {
         if (lock.isSolved()) startSolved();
     }
 
+    // iwan: [PUZZLE] animasi semua lambang kembali ke atas
     public void reset() {
         if (!canInput()) return;
         lock.reset();

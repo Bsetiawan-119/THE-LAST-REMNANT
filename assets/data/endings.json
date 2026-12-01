@@ -1,0 +1,189 @@
+{
+  "endings": [
+    {
+      "id": "a",
+      "title": "ENDING A",
+      "subtitle": "Bangun",
+      "image": "bg_wake",
+      "lines": [
+        [
+          "",
+          "Langit Depok retak seperti kaca. Di hutan kepompong, cangkang Z-02 terbelah dan Zentra jatuh ke tanah basah.",
+          "bg_wake+crack"
+        ],
+        [
+          "",
+          "Kepompong di seluruh kota pecah satu per satu. Warga terbatuk dan menangis. Semua kenangan yang dulu dihapus kembali sekaligus."
+        ],
+        [
+          "",
+          "Di sebelahnya, kepompong Z-01 meredup. Kalpataru padam bersama Kruk di intinya."
+        ],
+        [
+          "Kruk",
+          "Akhirnya aku boleh tidur beneran, Zen."
+        ],
+        [
+          "",
+          "Tubuh Zentra berkedip seperti sinyal rusak, lalu stabil. Kruk memberikan sisa dayanya untuk menahan Zentra tetap ada."
+        ],
+        [
+          "",
+          "Enam bulan kemudian. Warung Bu Sari dibangun lagi dari papan bekas. Foto Mas Hadi dipajang di dinding.",
+          "ending_a"
+        ],
+        [
+          "",
+          "Di ujung jalan, anak-anak menerbangkan layangan merah lagi. Akar di rumah-rumah warga sudah hampir habis."
+        ],
+        [
+          "",
+          "Semua orang tahu siapa Zentra dan apa yang ia lakukan. Sebagian tidak mau bicara dengannya. Ia tetap datang setiap hari."
+        ],
+        [
+          "Bu Sari",
+          "Saya masih marah sama kamu. Mungkin selamanya."
+        ],
+        [
+          "Bu Sari",
+          "Tapi saya bisa ingat Mas Hadi lagi. Sakit. Tapi punya saya."
+        ],
+        [
+          "Bu Sari",
+          "Kopi hitam, ya? Tanpa gula, kan?"
+        ],
+        [
+          "Zentra",
+          "Aku bukan Zentra yang dulu. Tapi aku memilih menanggung semua yang ia lakukan. Mungkin justru itu yang membuatku manusia."
+        ]
+      ],
+      "extraFlag": "maaf",
+      "extra": [
+        [
+          "",
+          "Di laci Zentra, The Remnant menyala untuk terakhir kalinya."
+        ],
+        [
+          "The Remnant",
+          "K: Jangan lupa makan, Zen."
+        ],
+        [
+          "",
+          "Lalu layarnya mati selamanya."
+        ]
+      ],
+      "message": "Amor fati: hidup yang nyata, lengkap dengan rasa sakitnya.",
+      "after": "menu",
+      "portraits": {
+        "Kruk": "portrait_kruk_fused",
+        "Zentra": "portrait_zentra_awake",
+        "Bu Sari": "portrait_sari",
+        "The Remnant": "remnant_icon"
+      }
+    },
+    {
+      "id": "b",
+      "title": "ENDING B",
+      "subtitle": "Yang Terlupakan",
+      "image": "bg_kalpataru",
+      "lines": [
+        [
+          "",
+          "Cabang-cabang Kalpataru menghitam. Kepompong yang tergantung di sana jatuh satu per satu seperti daun kering."
+        ],
+        [
+          "",
+          "Semua orang bangun dengan ingatan utuh, kecuali dua nama: Zentra dan Kruk."
+        ],
+        [
+          "",
+          "Tubuh Zentra perlahan memudar, karena tidak ada lagi yang menahannya, termasuk ingatan siapa pun."
+        ],
+        [
+          "Kruk",
+          "Kau yakin, Zen?"
+        ],
+        [
+          "Zentra",
+          "Mereka sudah cukup sakit. Biar dosa ini ikut hilang bersama kita."
+        ],
+        [
+          "",
+          "Bencana itu tercatat sebagai \"gempa misterius\", tanpa pelaku dan tanpa penyelamat."
+        ],
+        [
+          "",
+          "Pagi-pagi, Bu Sari membuka warungnya. Tanpa sadar ia menuang dua gelas kopi: satu dengan susu, satu hitam tanpa gula.",
+          "ending_b"
+        ],
+        [
+          "",
+          "Ia menatap gelas kedua lama sekali."
+        ],
+        [
+          "Bu Sari",
+          "Lho. Ini buat siapa, ya?"
+        ],
+        [
+          "",
+          "Di samping gelas tergeletak perangkat kecil berlayar retak. Layarnya bertuliskan: PENGGUNA: TIDAK DIKENAL."
+        ]
+      ],
+      "message": "Ingatan bisa dihapus, tapi kebiasaan yang ditinggalkan cinta tetap tersisa.",
+      "after": "menu",
+      "portraits": {
+        "Kruk": "portrait_kruk_fused",
+        "Zentra": "portrait_zentra_awake",
+        "Bu Sari": "portrait_sari"
+      }
+    },
+    {
+      "id": "c",
+      "title": "ENDING C",
+      "subtitle": "Mimpi Abadi",
+      "image": "bg_kalpataru",
+      "lines": [
+        [
+          "",
+          "Zentra memeluk batang Kalpataru dan meminta satu hal: jangan pernah bangunkan siapa pun."
+        ],
+        [
+          "",
+          "Kalpataru membuat mimpi Exitium permanen. Semua orang tertidur selamanya, termasuk Zentra."
+        ],
+        [
+          "Sang Exitium",
+          "Selamat tidur, penciptaku. Tidak akan ada yang menangis lagi."
+        ],
+        [
+          "",
+          "Depok Selatan, pukul 16.40. Matahari tidak pernah terbenam.",
+          "ending_c"
+        ],
+        [
+          "",
+          "Dua sosok duduk di atap rumah No. 17, menonton kota yang tidak pernah berubah."
+        ],
+        [
+          "Kruk",
+          "Zen, besok kita main layangan lagi, ya?"
+        ],
+        [
+          "Zentra",
+          "Besok. Selalu besok."
+        ],
+        [
+          "",
+          "Di tepi langit, retakan putih menjalar pelan. Tidak ada yang mendongak."
+        ]
+      ],
+      "message": "Kebahagiaan yang sempurna terasa seperti kemenangan, padahal itu kekalahan yang paling sunyi.",
+      "after": "dream",
+      "portraits": {
+        "Kruk": "portrait_kruk",
+        "Zentra": "portrait_zentra",
+        "Sang Exitium": "portrait_exitium"
+      }
+    }
+  ]
+}

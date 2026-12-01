@@ -21,14 +21,24 @@ public class GameAssets implements Disposable {
 
             "zentra_awake", "zentra_mask", "boneka", "boneka_hit", "kruk",
 
-            "penghapus", "puzzle_box", "puzzle_box_open"
+            "penghapus", "puzzle_box", "puzzle_box_open",
+            "exitium", "exitium_kecil", "exitium_kecil_hit", "obj_cocoon", "obj_cocoon_z01", "obj_cocoon_z02",
+            "fx_root", "fx_warning", "fx_note", "fx_cotton", "fx_hit", "fx_light_cone",
+            "wpn_flashlight", "wpn_flashlight_held", "kunci_kalpataru", "amulet_rindu"
+    };
+    private static final String[] BACKGROUNDS = {
+            "ending_a", "ending_b", "ending_c", "bg_wake", "bg_kalpataru"
+    };
+    private static final String[] PORTRAITS = {
+            "exitium", "kruk_fused", "kalpataru", "zentra_awake", "kruk", "sari", "zentra"
     };
     private static final String[] UI = {
             "panel", "tag", "cursor", "slot_empty", "slot_full", "vignette", "pixel",
             "menu_sky", "menu_far", "menu_near",
 
             "puzzle_panel", "puzzle_dial_sel",
-            "puzzle_emblem_kenang", "puzzle_emblem_sesal", "puzzle_emblem_rindu"
+            "puzzle_emblem_kenang", "puzzle_emblem_sesal", "puzzle_emblem_rindu",
+            "sky_crack", "logo_dream", "menu_sky_dream"
     };
     private static final String[] SFX = {"blip", "select", "confirm", "scan", "journal",
             "slash", "shot", "reload", "pickup", "empty",
@@ -45,6 +55,8 @@ public class GameAssets implements Disposable {
     public void loadAll() {
         for (String s : SPRITES) queueTexture(s, "sprites/" + s + ".png");
         for (String s : UI) queueTexture(s, "ui/" + s + ".png");
+        for (String s : BACKGROUNDS) queueTexture(s, "backgrounds/" + s + ".png");
+        for (String s : PORTRAITS) queueTexture("portrait_" + s, "portraits/" + s + ".png");
         for (String s : SFX) {
             String p = "sfx/" + s + ".wav";
             paths.put("sfx:" + s, p);
@@ -76,6 +88,18 @@ public class GameAssets implements Disposable {
             regions.put(key, r);
         }
         return r;
+    }
+
+    public boolean has(String key) {
+        return key != null && paths.containsKey(key);
+    }
+
+    public TextureRegion[] frames(String key, int frameW, int frameH) {
+        Texture t = texture(key);
+        int cols = Math.max(1, t.getWidth() / frameW);
+        TextureRegion[] out = new TextureRegion[cols];
+        for (int i = 0; i < cols; i++) out[i] = new TextureRegion(t, i * frameW, 0, frameW, frameH);
+        return out;
     }
 
     public CharacterSprites characterSprites(String key) {

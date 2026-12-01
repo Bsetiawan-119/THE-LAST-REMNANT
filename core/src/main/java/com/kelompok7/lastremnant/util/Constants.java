@@ -19,9 +19,11 @@ public final class Constants {
     public static final int CHAR_FRAME_W = 16;
     public static final int CHAR_FRAME_H = 24;
     public static final float WALK_FRAME_DURATION = 0.14f;
+    // iwan: [GERAK] kecepatan jalan MC (piksel per detik)
     public static final float PLAYER_SPEED = 74f;
     public static final float HITBOX_W = 10f;
     public static final float HITBOX_H = 6f;
+    // iwan: [INTERAKSI] jarak jangkauan interaksi di depan MC
     public static final float INTERACT_REACH = 12f;
 
     public static final float CAMERA_LERP = 7f;

@@ -2,6 +2,7 @@ package com.kelompok7.lastremnant.puzzle;
 
 import com.kelompok7.lastremnant.entity.Direction;
 
+// iwan: [PUZZLE] logika kotak berlambang ruang V: tiap lambang punya 4 posisi searah jarum jam
 public final class DialLock {
     private static final Direction[] CLOCKWISE = {Direction.UP, Direction.RIGHT, Direction.DOWN, Direction.LEFT};
     public static final int POSITIONS = CLOCKWISE.length;
@@ -27,6 +28,7 @@ public final class DialLock {
         current = new int[target.length];
     }
 
+    // iwan: [PUZZLE] baca jawaban dari peta, mis. "1,3,3" = kiri diputar 1x, tengah 3x, kanan 3x
     public static DialLock parse(String answer) {
         if (answer == null || answer.trim().isEmpty()) throw new IllegalArgumentException("jawaban kosong");
         String[] parts = answer.split(",");
@@ -41,6 +43,7 @@ public final class DialLock {
         return new DialLock(t);
     }
 
+    // iwan: [PUZZLE] putar satu lambang 90 derajat searah jarum jam (posisi 0..3 berulang)
     public boolean rotate(int dial) {
         if (isSolved() || dial < 0 || dial >= current.length) return false;
         current[dial] = (current[dial] + 1) % POSITIONS;
@@ -60,12 +63,14 @@ public final class DialLock {
         if (dial >= 0 && dial < current.length) selected = dial;
     }
 
+    // iwan: [PUZZLE] tombol ULANG: semua lambang kembali menghadap atas
     public void reset() {
         for (int i = 0; i < current.length; i++) current[i] = 0;
         selected = 0;
         touches = 0;
     }
 
+    // iwan: [PUZZLE] kotak terbuka kalau posisi semua lambang sama dengan jawaban
     public boolean isSolved() {
         for (int i = 0; i < current.length; i++) {
             if (current[i] != target[i]) return false;

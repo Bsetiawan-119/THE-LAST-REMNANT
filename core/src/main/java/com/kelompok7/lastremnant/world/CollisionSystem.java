@@ -25,6 +25,7 @@ public class CollisionSystem {
         entities.removeValue(e, true);
     }
 
+    // iwan: [GERAK] gerakkan kotak sedikit demi sedikit dan dorong balik kalau menabrak tembok/benda padat
     public boolean move(Rectangle box, float dx, float dy, Entity self) {
         int steps = Math.max(1, (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / MAX_STEP));
         float sx = dx / steps;

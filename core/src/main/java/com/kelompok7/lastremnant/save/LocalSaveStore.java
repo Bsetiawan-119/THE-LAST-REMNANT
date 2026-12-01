@@ -7,11 +7,20 @@ import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.SerializationException;
 
 public class LocalSaveStore implements SaveStore {
-    private static final String DIR = "saves/";
+    private final String dir;
 
-    private final Json json = new Json();
+    private final Json json = createJson();
 
     public LocalSaveStore() {
+        this("saves/");
+    }
+
+    public LocalSaveStore(String dir) {
+        this.dir = dir.endsWith("/") ? dir : dir + "/";
+    }
+
+    public static Json createJson() {
+        Json json = new Json();
         json.setOutputType(JsonWriter.OutputType.json);
         json.setUsePrototypes(false);
         json.setIgnoreUnknownFields(true);
@@ -20,16 +29,19 @@ public class LocalSaveStore implements SaveStore {
         json.setElementType(SaveData.class, "amulets", String.class);
         json.setElementType(SaveData.class, "journal", SaveData.JournalSave.class);
         json.setElementType(SaveData.class, "weapons", SaveData.WeaponSave.class);
+        return json;
     }
 
     @Override
+    // iwan: [CHECKPOINT] tulis simpanan jadi file JSON di folder saves/ (lewat file .tmp supaya tidak rusak)
     public void save(SaveSlot slot, SaveData data) {
-        FileHandle tmp = Gdx.files.local(DIR + slot.fileName + ".tmp");
+        FileHandle tmp = Gdx.files.local(dir + slot.fileName + ".tmp");
         tmp.writeString(json.prettyPrint(data), false, "UTF-8");
         tmp.moveTo(file(slot));
     }
 
     @Override
+    // iwan: [CHECKPOINT] baca file simpanan; kalau tidak ada atau rusak kembalikan null
     public SaveData load(SaveSlot slot) {
         FileHandle f = file(slot);
         if (!f.exists()) return null;
@@ -54,6 +66,6 @@ public class LocalSaveStore implements SaveStore {
     }
 
     private FileHandle file(SaveSlot slot) {
-        return Gdx.files.local(DIR + slot.fileName);
+        return Gdx.files.local(dir + slot.fileName);
     }
 }

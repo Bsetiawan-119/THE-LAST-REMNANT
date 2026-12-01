@@ -39,13 +39,16 @@ public class ExplorationState implements GameState {
 
     @Override
     public void update(float delta) {
+        // iwan: [GERAK] tiap frame saat jelajah: baca tombol lalu gerakkan MC
         screen.getInputHandler().handleInput(screen.getPlayer());
         screen.updateWorld(delta);
 
+        // iwan: [INTERAKSI] cari benda terdekat di depan MC (radio, layangan, foto, NPC, pintu)
         Interactable target = screen.findInteractTarget();
         screen.setFocus(target);
 
         if (screen.getPlayer().consumeInteractRequest() && target != null) {
+            // iwan: [INTERAKSI] E ditekan dan ada benda: jalankan interaksi benda itu
             target.interact(screen);
         }
     }

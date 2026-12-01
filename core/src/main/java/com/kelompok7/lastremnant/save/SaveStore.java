@@ -1,5 +1,6 @@
 package com.kelompok7.lastremnant.save;
 
+// iwan: [CHECKPOINT] kontrak tempat simpan: lokal (LocalSaveStore) atau akun online (CloudSaveStore)
 public interface SaveStore {
     void save(SaveSlot slot, SaveData data);
 
@@ -13,6 +14,7 @@ public interface SaveStore {
         return exists(SaveSlot.AUTO) || exists(SaveSlot.MANUAL);
     }
 
+    // iwan: [CHECKPOINT] LANJUTKAN di menu memakai simpanan paling baru antara AUTO dan MANUAL
     default SaveData loadLatest() {
         SaveData auto = load(SaveSlot.AUTO);
         SaveData manual = load(SaveSlot.MANUAL);

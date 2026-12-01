@@ -1,6 +1,7 @@
 package com.kelompok7.lastremnant.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.ScreenAdapter;
@@ -14,14 +15,24 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.ObjectSet;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.kelompok7.lastremnant.LastRemnantGame;
 import com.kelompok7.lastremnant.assets.GameAssets;
 import com.kelompok7.lastremnant.combat.Attack;
 import com.kelompok7.lastremnant.combat.Damageable;
+import com.kelompok7.lastremnant.boss.BossArt;
+import com.kelompok7.lastremnant.boss.BossListener;
+import com.kelompok7.lastremnant.boss.Flashlight;
+import com.kelompok7.lastremnant.boss.FxBurst;
+import com.kelompok7.lastremnant.boss.PowerCocoon;
+import com.kelompok7.lastremnant.boss.RootSpike;
+import com.kelompok7.lastremnant.boss.SangExitium;
 import com.kelompok7.lastremnant.combat.Enemy;
+import com.kelompok7.lastremnant.ui.BossBar;
 import com.kelompok7.lastremnant.combat.Health;
 import com.kelompok7.lastremnant.combat.Inventory;
 import com.kelompok7.lastremnant.combat.InventoryListener;
@@ -38,6 +49,7 @@ import com.kelompok7.lastremnant.dialogue.DialogueActionHandler;
 import com.kelompok7.lastremnant.dialogue.DialogueRepository;
 import com.kelompok7.lastremnant.dialogue.DialogueSession;
 import com.kelompok7.lastremnant.entity.CharacterSprites;
+import com.kelompok7.lastremnant.entity.Decor;
 import com.kelompok7.lastremnant.entity.Direction;
 import com.kelompok7.lastremnant.entity.Entity;
 import com.kelompok7.lastremnant.entity.Interactable;
@@ -76,7 +88,7 @@ import com.kelompok7.lastremnant.world.Warp;
 import com.kelompok7.lastremnant.world.World;
 
 public class GameScreen extends ScreenAdapter implements InteractionContext, DialogueActionHandler,
-        WeaponSystemListener, InventoryListener, Health.Listener {
+        WeaponSystemListener, InventoryListener, Health.Listener, BossListener {
     public static final String MAP_PROPERTY = "lastremnant.map";
 
     private final LastRemnantGame game;
@@ -125,6 +137,21 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     private final Array<Vector2> waveSpawns = new Array<>();
     private final Array<Enemy> wave = new Array<>();
     private String pendingStage;
+    private String pendingEnding;
+    private SangExitium boss;
+    private final Array<PowerCocoon> cocoons = new Array<>();
+    private final Array<RootSpike> spikes = new Array<>();
+    private final Array<Enemy> minions = new Array<>();
+    private final Array<Entity> pendingAdd = new Array<>();
+    private BossBar bossBar;
+    private boolean clearMinions;
+    private BossArt bossArt;
+    private Flashlight flashlight;
+    private boolean huskAdded;
+    private final Array<FxBurst> bursts = new Array<>();
+    private final ObjectSet<Object> burstDone = new ObjectSet<>();
+    private Image sceneImage;
+    private Image sceneCrack;
 
     public GameScreen(LastRemnantGame game) {
         this(game, System.getProperty(MAP_PROPERTY, Constants.TEST_MAP));
@@ -162,8 +189,10 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         weapons.spawnFromWorld(world);
 
         checkpoint = new CheckpointFacade(game.getSaveStore(), story, device, journal, player, weapons);
+        // iwan: [CHECKPOINT] kalau layar dibuka dari simpanan, pulihkan kondisi game dari checkpoint
         checkpoint.restore(restoreData);
         spawnEntities();
+        createBoss();
 
         uiStage = new Stage(new FitViewport(Constants.UI_WIDTH, Constants.UI_HEIGHT), batch);
         styles = new UiStyles(assets);
@@ -171,7 +200,19 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         vignette.setFillParent(true);
         vignette.setTouchable(Touchable.disabled);
         uiStage.addActor(vignette);
+        bossBar = new BossBar(uiStage, styles);
+        bossBar.setPlayerHp(player.getHealth().getCurrent(), player.getHealth().getMaximum());
         hud = new Hud(uiStage, styles, device, journal);
+        sceneImage = new Image();
+        sceneImage.setFillParent(true);
+        sceneImage.setTouchable(Touchable.disabled);
+        sceneImage.setVisible(false);
+        uiStage.addActor(sceneImage);
+        sceneCrack = new Image(assets.region("sky_crack"));
+        sceneCrack.setFillParent(true);
+        sceneCrack.setTouchable(Touchable.disabled);
+        sceneCrack.setVisible(false);
+        uiStage.addActor(sceneCrack);
         dialogueUI = new DialogueUI(uiStage, styles, assets, characters);
         journalUI = new JournalUI(uiStage, styles, assets, journal, device);
         puzzleUI = new PuzzleUI(uiStage, styles, assets);
@@ -189,6 +230,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         player.getHealth().addListener(this);
     }
 
+    private World.Spawn bossSpawn;
+
     private void spawnEntities() {
         for (World.Spawn s : world.getSpawns()) {
             switch (s.kind) {
@@ -201,6 +244,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     collision.addEntity(npc);
                     break;
                 }
+                // iwan: [INTERAKSI] objek kind=memory di peta (layangan, foto, radio) dibuat jadi MemoryObject
                 case "memory": {
                     MemoryEcho echo = memories.getEcho(s.prop("memoryId"));
                     MemoryObject obj = new MemoryObject(echo, device, assets.region(echo.getSpriteKey()),
@@ -232,6 +276,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     interactables.add(w);
                     break;
                 }
+                // iwan: [PUZZLE] objek kind=barrier di peta: rak rahasia (scanned_radio) dan puing (tv_watched)
                 case "barrier": {
                     String closed = s.prop("sprite");
                     String opened = s.prop("openSprite");
@@ -271,12 +316,38 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     waveSpawns.add(new Vector2(s.x, s.y));
                     break;
                 }
+                case "power": {
+                    PowerCocoon c = new PowerCocoon(s.x, s.y, assets.frames("obj_cocoon", 16, 32));
+                    cocoons.add(c);
+                    entities.add(c);
+                    weapons.addTarget(c);
+                    break;
+                }
+                case "boss": {
+                    bossSpawn = s;
+                    break;
+                }
+                case "decor": {
+                    String img = s.prop("img");
+                    if (img == null || !assets.has(img)) {
+                        Gdx.app.error("GameScreen", "Gambar dekor tidak terdaftar: " + img);
+                        break;
+                    }
+                    TextureRegion r = assets.region(img);
+                    if (s.prop("iw") != null) {
+                        r = new TextureRegion(r.getTexture(), parseInt(s.prop("ix"), 0), parseInt(s.prop("iy"), 0),
+                                parseInt(s.prop("iw"), 16), parseInt(s.prop("ih"), 16));
+                    }
+                    entities.add(new Decor(s.x, s.y, r, s.prop("showFlag"), story));
+                    break;
+                }
                 default:
                     break;
             }
         }
     }
 
+    // iwan: [PUZZLE] puing gang Stage 1 butuh flag tv_watched DAN Amulet Kenang; lainnya cukup flag
     private boolean canOpenBarrier(String flag) {
         if ("tv_watched".equals(flag) && !device.hasAmulet(Amulet.KENANG)) return false;
         return story.hasFlag(flag);
@@ -300,7 +371,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         curtain.addAction(Actions.sequence(Actions.alpha(1f), Actions.fadeOut(1.1f)));
         boolean stageStart = restoreData == null || restoreData.stageStart;
         if (!stageStart) {
-            hud.showLocation("LANJUTKAN", world.getDisplayName());
+            // iwan: [CHECKPOINT] tampilkan tulisan CHECKPOINT saat hidup lagi dari checkpoint
+            hud.showLocation("CHECKPOINT", world.getDisplayName());
         } else if (Constants.TEST_MAP.equals(mapPath)) {
             hud.showLocation("DEPOK SELATAN", world.getDisplayName() + "  -  16.40");
             startDialogue("intro", null);
@@ -313,7 +385,198 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             if (intro != null) startDialogue(intro, null);
         }
 
+        // iwan: [CHECKPOINT] stage dimulai dari awal: langsung buat checkpoint awal stage
         if (restoreData == null) checkpoint.autoSaveStageStart(mapPath);
+        String pending = game.takePendingDialogue();
+        if (pending != null && dialogues.has(pending)) startDialogue(pending, null);
+        if (boss != null && boss.getPhase() != SangExitium.Phase.DORMANT) showBossBar();
+    }
+
+    private void createBoss() {
+        if (bossSpawn == null) return;
+        bossArt = new BossArt(assets.frames("exitium", BossArt.FRAME, BossArt.FRAME),
+                assets.characterSprites("exitium_kecil"), assets.characterSprites("exitium_kecil_hit"),
+                assets.frames("fx_note", 8, 8));
+        flashlight = new Flashlight(assets.region("fx_light_cone"), assets.region("wpn_flashlight_held"));
+        boss = new SangExitium(bossSpawn.x, bossSpawn.y, player, collision, story, this, cocoons, bossArt);
+        entities.add(boss);
+        weapons.addTarget(boss);
+    }
+
+    private void showBossBar() {
+        bossBar.show();
+        bossBar.setPhase(boss.getPhase().getTitle());
+        bossBar.setPlayerHp(player.getHealth().getCurrent(), player.getHealth().getMaximum());
+        if (boss.getPhase() == SangExitium.Phase.RINDU) {
+            bossBar.setDream(true);
+            enterRinduVisuals();
+        }
+    }
+
+    private void enterRinduVisuals() {
+        if (!flashlight.isOwned()) {
+            flashlight.give();
+            hud.showToast("Zentra menemukan senter Kruk. Tahan [L] untuk menyorot.");
+        }
+        if (!huskAdded && bossArt.fallen() != null) {
+            huskAdded = true;
+            pendingAdd.add(new Decor(bossSpawn.x, bossSpawn.y - 6f, bossArt.fallen(), null, null)
+                    .tint(0.5f, 0.45f, 0.58f, 1f));
+        }
+    }
+
+    @Override
+    public void onBossPhaseChanged(SangExitium b, SangExitium.Phase phase) {
+        showBossBar();
+        hud.showToast("Sang Exitium - " + phase.getTitle());
+        if (phase == SangExitium.Phase.SESAL) {
+            // iwan: [CHECKPOINT] boss masuk fase 2: simpan checkpoint supaya mati tidak mengulang fase 1
+            story.setFlag(SangExitium.FLAG_PHASE2);
+            story.setObjective("Saat Sang Exitium bernyanyi, tembak intinya.");
+            checkpoint.saveCheckpoint(mapPath);
+        } else if (phase == SangExitium.Phase.RINDU) {
+            story.setFlag(SangExitium.FLAG_PHASE2);
+            // iwan: [CHECKPOINT] boss masuk fase 3: simpan checkpoint fase 3
+            story.setFlag(SangExitium.FLAG_PHASE3);
+            story.setObjective("Sorot Exitium dengan senter [L] sampai membeku, lalu tusuk dengan pisau.");
+            clearMinions = true;
+            bossBar.setDream(true);
+            checkpoint.saveCheckpoint(mapPath);
+            if (!story.hasFlag("senter_kruk") && dialogues.has("s3_senter")) startDialogue("s3_senter", null);
+        }
+    }
+
+    @Override
+    public void onBossMaskBroken(SangExitium b) {
+        story.setFlag(SangExitium.FLAG_MASK);
+        if (dialogues.has("s3_kruk")) startDialogue("s3_kruk", null);
+    }
+
+    @Override
+    public void onBossDefeated(SangExitium b) {
+        bossBar.hide();
+        flashlight.take();
+        burst(b.getX(), b.getY(), "fx_hit", 16, 0.08f);
+        assets.play("scan", 0.8f, 0.7f);
+        player.setSpeed(Constants.PLAYER_SPEED);
+        clearMinions = true;
+        story.setFlag("exitium_kalah");
+        startDialogue("s3_kebenaran", null);
+    }
+
+    @Override
+    public void spawnRootSpike(float x, float y) {
+        RootSpike sp = new RootSpike(x, y, player, assets.frames("fx_warning", 16, 16), assets.frames("fx_root", 16, 48));
+        spikes.add(sp);
+        pendingAdd.add(sp);
+    }
+
+    @Override
+    public void spawnMinions(int count) {
+        if (waveSpawns.size == 0) return;
+        for (int i = minions.size - 1; i >= 0; i--) {
+            if (!minions.get(i).isAlive()) minions.removeIndex(i);
+        }
+        CharacterSprites sprites = assets.characterSprites(world.getProperty("minionEnemy", "boneka"));
+        Array<Vector2> pool = new Array<>(waveSpawns);
+        pool.shuffle();
+        int spawned = 0;
+        for (Vector2 p : pool) {
+            if (minions.size >= 4 || spawned >= count) break;
+            if (p.dst2(player.getX(), player.getY()) < Constants.WAVE_MIN_DISTANCE * Constants.WAVE_MIN_DISTANCE) continue;
+            Enemy e = new Enemy(p.x, p.y, player, collision, sprites);
+            minions.add(e);
+            pendingAdd.add(e);
+            weapons.addTarget(e);
+            spawned++;
+        }
+    }
+
+    @Override
+    public void setBossSinging(boolean singing) {
+        bossBar.setSinging(singing);
+        player.setSpeed(singing ? Constants.PLAYER_SPEED * 0.6f : Constants.PLAYER_SPEED);
+        if (singing) {
+            assets.play("rustle", 0.7f, 0.6f);
+            hud.showToast("Sang Exitium bernyanyi nina bobo... intinya terbuka!");
+        }
+    }
+
+    @Override
+    public void onBossHint(String text) {
+        hud.showToast(text);
+    }
+
+    private void burst(float x, float y, String key, int size, float frameTime) {
+        FxBurst fx = new FxBurst(x, y, assets.frames(key, size, size), frameTime);
+        bursts.add(fx);
+        pendingAdd.add(fx);
+    }
+
+    private void checkBursts() {
+        for (PowerCocoon c : cocoons) {
+            if (!c.isAlive() && burstDone.add(c)) {
+                burst(c.getX(), c.getY() + 4f, "fx_cotton", 24, 0.07f);
+                assets.play("rustle", 0.6f, 1.3f);
+            }
+        }
+        for (Enemy m : minions) {
+            if (!m.isAlive() && burstDone.add(m)) burst(m.getX(), m.getY(), "fx_cotton", 24, 0.07f);
+        }
+        for (int i = bursts.size - 1; i >= 0; i--) {
+            FxBurst fx = bursts.get(i);
+            if (fx.isFinished()) {
+                bursts.removeIndex(i);
+                entities.removeValue(fx, true);
+            }
+        }
+    }
+
+    private void updateFlashlight(float delta) {
+        if (flashlight == null) return;
+        boolean want = inputHandler.isEnabled() && Gdx.input.isKeyPressed(Keys.L);
+        flashlight.update(delta, want);
+        if (boss != null && boss.getPhase() == SangExitium.Phase.RINDU
+                && flashlight.covers(player.getX(), player.getY() + 10f, player.getFacing(), boss.getX(), boss.getY() + 8f)
+                && boss.illuminate()) {
+            assets.play("scan", 0.5f, 1.4f);
+        }
+        bossBar.setFlashlight(flashlight.isOwned(), flashlight.getCharge(), flashlight.isOn());
+    }
+
+    private void showScene(String v) {
+        if (v == null || v.isEmpty() || "off".equals(v)) {
+            sceneImage.clearActions();
+            sceneImage.addAction(Actions.sequence(Actions.fadeOut(0.6f), Actions.visible(false)));
+            sceneCrack.clearActions();
+            sceneCrack.addAction(Actions.sequence(Actions.fadeOut(0.6f), Actions.visible(false)));
+            return;
+        }
+        String[] parts = v.split("\\+");
+        if (!assets.has(parts[0])) {
+            Gdx.app.error("GameScreen", "Gambar adegan tidak ada: " + parts[0]);
+            return;
+        }
+        sceneImage.setDrawable(new TextureRegionDrawable(assets.region(parts[0])));
+        sceneImage.clearActions();
+        sceneImage.setVisible(true);
+        sceneImage.addAction(Actions.sequence(Actions.alpha(0f), Actions.fadeIn(0.8f)));
+        boolean crack = parts.length > 1 && "crack".equals(parts[1]);
+        sceneCrack.clearActions();
+        sceneCrack.setVisible(crack);
+        if (crack) sceneCrack.addAction(Actions.sequence(Actions.alpha(0f), Actions.delay(0.4f), Actions.fadeIn(0.3f),
+                Actions.alpha(0.6f, 0.15f), Actions.alpha(1f, 0.15f)));
+    }
+
+    private void goToEnding(String endingId) {
+        if (leaving) return;
+        leaving = true;
+        inputHandler.setEnabled(false);
+        player.stop();
+        boolean maaf = story.hasFlag("maaf");
+        curtain.clearActions();
+        curtain.addAction(Actions.sequence(Actions.fadeIn(1.4f),
+                Actions.run(() -> game.changeScreen(new EndingScreen(game, endingId, maaf)))));
     }
 
     @Override
@@ -339,6 +602,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         for (Entity e : entities) {
             e.render(batch);
         }
+        if (flashlight != null) flashlight.render(batch, player.getX(), player.getY() + 10f, player.getFacing());
         weapons.renderEffects(batch);
         batch.end();
         world.renderAbove(camera);
@@ -385,14 +649,42 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     public void updateWorld(float delta) {
         if (leaving) return;
+        if (clearMinions) {
+            clearMinions = false;
+            for (Enemy m : minions) {
+                entities.removeValue(m, true);
+                weapons.removeTarget(m);
+            }
+            minions.clear();
+        }
+        boolean frozen = !inputHandler.isEnabled();
         for (Entity e : entities) {
-            if (e instanceof Enemy && !inputHandler.isEnabled()) continue;
+            if (frozen && (e instanceof Enemy || e instanceof SangExitium || e instanceof RootSpike
+                    || e instanceof PowerCocoon)) continue;
             e.update(delta);
+        }
+        if (pendingAdd.size > 0) {
+            entities.addAll(pendingAdd);
+            pendingAdd.clear();
+        }
+        for (int i = spikes.size - 1; i >= 0; i--) {
+            RootSpike sp = spikes.get(i);
+            if (sp.isFinished()) {
+                spikes.removeIndex(i);
+                entities.removeValue(sp, true);
+            }
+        }
+        if (boss != null) {
+            bossBar.setProgress(boss.getProgress());
+            bossBar.update(delta);
+            updateFlashlight(delta);
+            checkBursts();
         }
         weapons.update(delta, player);
         updateCamera(delta);
     }
 
+    // iwan: [INTERAKSI] pilih benda yang bisa diinteraksi paling dekat dengan kotak probe MC
     public Interactable findInteractTarget() {
         Rectangle probe = player.getInteractionProbe();
         Interactable best = null;
@@ -415,6 +707,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         return best;
     }
 
+    // iwan: [INTERAKSI] tampilkan tulisan petunjuk [E] di HUD untuk benda yang sedang dituju
     public void setFocus(Interactable target) {
         focus = target;
         hud.setPrompt(target != null ? target.getInteractLabel(this) : null);
@@ -495,6 +788,12 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         Runnable next = () -> {
             if (onFinished != null) onFinished.run();
 
+            if (pendingEnding != null) {
+                String ending = pendingEnding;
+                pendingEnding = null;
+                goToEnding(ending);
+                return;
+            }
             if (pendingStage != null) {
                 String target = pendingStage;
                 pendingStage = null;
@@ -518,6 +817,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         inputHandler.setEnabled(false);
         player.stop();
         assets.play("scan", 0.8f, 0.75f);
+        // iwan: [CHECKPOINT] pindah stage: simpan dulu lalu buka peta stage berikutnya
         SaveData next = checkpoint.saveForNextStage(nextMapPath);
         curtain.clearActions();
         curtain.addAction(Actions.sequence(
@@ -528,6 +828,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     public void saveGame() {
         if (leaving || !player.getHealth().isAlive()) return;
+        // iwan: [CHECKPOINT] F5: simpan manual
         if (checkpoint.manualSave(mapPath)) {
             assets.play("confirm", 0.6f, 1.1f);
             hud.showToast("Permainan disimpan.");
@@ -536,12 +837,14 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }
     }
 
+    // iwan: [CHECKPOINT] MC mati: muat checkpoint AUTO terakhir lalu buka ulang peta dari situ
     public void respawn() {
         if (leaving) return;
         leaving = true;
         inputHandler.setEnabled(false);
         player.stop();
         hud.showToast("Zentra tumbang... kembali ke checkpoint.");
+        if (boss != null && boss.getPhase() == SangExitium.Phase.RINDU) game.setPendingDialogue("s3_mimpi");
 
         SaveData point = checkpoint.loadRespawnPoint();
         if (point == null || !mapPath.equals(point.mapPath)) point = restoreData;
@@ -557,6 +860,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     }
 
     @Override
+    // iwan: [INTERAKSI] setelah radio/layangan/foto dipindai: perbarui tujuan (x/3 benda terpindai)
     public void onEchoScanned(MemoryEcho echo, JournalEntry entry) {
         assets.play("scan", 0.8f, 1f);
 
@@ -584,6 +888,10 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             if (facing != null) player.setFacing(facing);
             snapCamera();
             if (stateManager.isCurrent(ExplorationState.class)) inputHandler.setEnabled(true);
+            // iwan: [CHECKPOINT] perpustakaan: tiap masuk/keluar ruangan otomatis simpan checkpoint (checkpoint per ruangan)
+            if ("true".equals(world.getProperty("checkpointOnWarp", "false")) && checkpoint.saveCheckpoint(mapPath)) {
+                hud.showToast("Checkpoint tersimpan.");
+            }
         }), Actions.fadeOut(0.25f)));
     }
 
@@ -593,6 +901,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         stateManager.push(new PuzzleState(this, box));
     }
 
+    // iwan: [PUZZLE] kotak terbuka: set flag lalu putar dialog hadiah (Amulet Sesal + kunci akar)
     public void onPuzzleSolved(PuzzleBox box) {
         story.setFlag(box.getSolvedFlag());
         if (box.getRewardDialogueId() != null) startDialogue(box.getRewardDialogueId(), null);
@@ -645,6 +954,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     @Override
     public void onHealthChanged(Health health) {
         hud.showToast("HP Zentra " + health.getCurrent() + "/" + health.getMaximum());
+        if (bossBar != null) bossBar.setPlayerHp(health.getCurrent(), health.getMaximum());
+        // iwan: [CHECKPOINT] darah MC habis: kembali ke checkpoint
         if (!health.isAlive()) respawn();
     }
 
@@ -714,6 +1025,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     public void onDialogueAction(DialogueAction action) {
         String v = action.getValue();
         switch (action.getType()) {
+            // iwan: [PUZZLE] aksi flag dari dialog: mis. key_perunggu didapat setelah urutan laci benar
             case "flag":
                 story.setFlag(v);
                 break;
@@ -751,8 +1063,15 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     hud.showToast("(Peta belum dibuat: " + v + ")");
                 }
                 break;
+            // iwan: [CHECKPOINT] aksi checkpoint dari dialog (mis. setelah dapat kunci) menyimpan checkpoint
             case "checkpoint":
                 if (checkpoint.saveCheckpoint(mapPath)) hud.showToast("Checkpoint tersimpan.");
+                break;
+            case "ending":
+                pendingEnding = v;
+                break;
+            case "scene":
+                showScene(v);
                 break;
             default:
                 Gdx.app.error("GameScreen", "Aksi dialog tidak dikenal: " + action);

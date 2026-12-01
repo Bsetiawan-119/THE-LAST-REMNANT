@@ -9,6 +9,7 @@
   <property name="objective" value="Telusuri perpustakaan. Mulai dari pintu I: Lobi &amp; Katalog."/>
   <property name="waveEnemy" value="penghapus"/>
   <property name="waveSize" value="5"/>
+  <property name="checkpointOnWarp" value="true"/>
  </properties>
  <tileset firstgid="1" name="perpus" tilewidth="16" tileheight="16" spacing="2" margin="1" tilecount="134" columns="8">
   <image source="perpus_tiles.png" width="144" height="306"/>

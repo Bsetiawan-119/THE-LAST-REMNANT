@@ -30,6 +30,7 @@ public class DialogueSession {
         return true;
     }
 
+    // iwan: [PUZZLE] pemain memilih jawaban; pilihan benar ke node ok, salah ke node salah (teka-teki ruang I-IV)
     public boolean choose(int index) {
         if (!isWaitingForChoice() || index < 0 || index >= visibleChoices.size) return false;
         DialogueChoice choice = visibleChoices.get(index);

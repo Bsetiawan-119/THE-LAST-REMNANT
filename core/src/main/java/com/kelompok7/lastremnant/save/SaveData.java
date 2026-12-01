@@ -2,6 +2,7 @@ package com.kelompok7.lastremnant.save;
 
 import java.util.ArrayList;
 
+// iwan: [CHECKPOINT] isi file simpanan: peta, posisi MC, flag cerita, jurnal, amulet, senjata
 public class SaveData {
     public static final int CURRENT_VERSION = 1;
 
@@ -9,6 +10,7 @@ public class SaveData {
     public long savedAt;
 
     public String mapPath;
+    // iwan: [CHECKPOINT] true = simpanan awal stage (MC muncul di titik awal), false = checkpoint (MC muncul di posisi tersimpan)
     public boolean stageStart;
     public float x;
     public float y;

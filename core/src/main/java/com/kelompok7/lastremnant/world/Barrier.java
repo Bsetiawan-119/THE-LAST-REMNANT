@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.kelompok7.lastremnant.dialogue.FlagQuery;
 import com.kelompok7.lastremnant.entity.Entity;
 
+// iwan: [PUZZLE] penghalang (rak rahasia, puing gang): padat sampai flag openFlag terpenuhi
 public class Barrier extends Entity {
     private final FlagQuery flags;
     private final String openFlag;
@@ -32,6 +33,7 @@ public class Barrier extends Entity {
 
     @Override
     public void update(float delta) {
+        // iwan: [PUZZLE] cek tiap frame: begitu flag syarat ada, penghalang terbuka dan bisa dilewati
         if (!open && flags.hasFlag(openFlag)) {
             open = true;
             if (onOpened != null) onOpened.run();
@@ -45,6 +47,7 @@ public class Barrier extends Entity {
     }
 
     @Override
+    // iwan: [PUZZLE] selama tertutup, penghalang memblokir gerak MC
     public boolean isSolid() {
         return !open;
     }

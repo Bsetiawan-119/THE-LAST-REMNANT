@@ -52,6 +52,7 @@ public class PuzzleBox extends Entity implements Interactable {
         return s == null || s.trim().isEmpty() ? null : s.trim();
     }
 
+    // iwan: [PUZZLE] kotak dianggap terbuka kalau flag solvedFlag (kotak_r5_terbuka) sudah ada
     public boolean isSolved() {
         return flags.hasFlag(solvedFlag);
     }
@@ -84,6 +85,7 @@ public class PuzzleBox extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [PUZZLE] E pada kotak: kalau sudah terbuka tampil teks, kalau belum buka layar teka-teki
     public void interact(InteractionContext ctx) {
         if (isSolved()) {
             ctx.startDialogue(Dialogue.linear("kotak_terbuka_" + solvedFlag, "narrator", doneText), null);

@@ -6,20 +6,27 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.kelompok7.lastremnant.assets.GameAssets;
-import com.kelompok7.lastremnant.save.LocalSaveStore;
+import com.badlogic.gdx.Preferences;
+import com.kelompok7.lastremnant.cloud.AccountService;
+import com.kelompok7.lastremnant.cloud.SupabaseClient;
+import com.kelompok7.lastremnant.cloud.SupabaseConfig;
 import com.kelompok7.lastremnant.save.SaveStore;
 import com.kelompok7.lastremnant.screens.MainMenu;
 
 public class LastRemnantGame extends Game {
     private GameAssets assets;
     private SpriteBatch batch;
-    private SaveStore saveStore;
+    private AccountService account;
+    private Preferences prefs;
+    private String pendingDialogue;
 
     @Override
     public void create() {
         assets = new GameAssets();
         assets.loadAll();
-        saveStore = new LocalSaveStore();
+        prefs = Gdx.app.getPreferences("TheLastRemnant");
+        SupabaseConfig config = SupabaseConfig.parse(assets.readData("supabase.json"));
+        account = new AccountService(new SupabaseClient(config, r -> Gdx.app.postRunnable(r)));
         batch = new SpriteBatch();
         setScreen(new MainMenu(this));
     }
@@ -54,8 +61,44 @@ public class LastRemnantGame extends Game {
         return batch;
     }
     public SaveStore getSaveStore() {
-        return saveStore;
+        return account.getSaveStore();
+    }
+
+    public AccountService getAccount() {
+        return account;
+    }
+
+    private boolean accountRestored;
+
+    public void restoreAccountOnce(Runnable done) {
+        if (accountRestored) {
+            account.sync(done);
+            return;
         }
+        accountRestored = true;
+        account.restoreSession(done);
+    }
+
+    public void setPendingDialogue(String dialogueId) {
+        pendingDialogue = dialogueId;
+    }
+
+    public String takePendingDialogue() {
+        String d = pendingDialogue;
+        pendingDialogue = null;
+        return d;
+    }
+
+    public void markEnding(String endingId) {
+        prefs.putBoolean("ending_" + endingId, true);
+        if ("c".equals(endingId)) prefs.putBoolean("lastDream", true);
+        else prefs.putBoolean("lastDream", false);
+        prefs.flush();
+    }
+
+    public boolean isLastDream() {
+        return prefs.getBoolean("lastDream", false);
+    }
     @Override
     public void dispose() {
         Screen s = getScreen();

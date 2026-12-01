@@ -56,6 +56,7 @@ public class InspectPoint extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [PUZZLE] titik periksa baru bisa dipakai kalau flag requiresFlag sudah ada
     public boolean canInteract() {
         return requiresFlag == null || (flags != null && flags.hasFlag(requiresFlag));
     }
@@ -76,6 +77,7 @@ public class InspectPoint extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [PUZZLE] buka dialog teka-teki (laci, rak koran, kaset, sekring); kalau doneFlag ada, cukup tampil teks selesai
     public void interact(InteractionContext ctx) {
         if (isDone()) {
             String text = doneText != null ? doneText : "Tidak ada lagi yang perlu diperiksa di sini.";

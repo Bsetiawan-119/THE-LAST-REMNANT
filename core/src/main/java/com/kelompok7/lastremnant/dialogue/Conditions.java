@@ -4,6 +4,7 @@ public final class Conditions {
     private Conditions() {
     }
 
+    // iwan: [PUZZLE] cek syarat 'if' (mis. ragu atau !flag) untuk pilihan dialog dan dialog NPC
     public static boolean test(String expression, FlagQuery flags) {
         if (expression == null || expression.isBlank()) return true;
         for (String raw : expression.split(",")) {

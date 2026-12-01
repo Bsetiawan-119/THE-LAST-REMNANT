@@ -21,6 +21,7 @@ public class PuzzleState implements GameState {
         screen.setFocus(null);
         screen.getHud().setExplorationVisible(false);
         screen.getAssets().play("select", 0.6f, 0.8f);
+        // iwan: [PUZZLE] tampilkan layar kotak; saat benar, tutup layar lalu beri hadiah
         screen.getPuzzleUI().show(box.getLock(), box.getTitle(), () -> {
             if (screen.getStateManager().current() == this) screen.getStateManager().pop();
             screen.onPuzzleSolved(box);
@@ -38,6 +39,7 @@ public class PuzzleState implements GameState {
     }
 
     @Override
+    // iwan: [PUZZLE] kontrol kotak: A/D pilih lambang, E/W putar, 1-4 putar langsung, R ulang, Esc keluar
     public boolean keyDown(int keycode) {
         PuzzleUI ui = screen.getPuzzleUI();
         switch (keycode) {

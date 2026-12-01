@@ -10,6 +10,7 @@ public final class InteractCommand implements Command {
 
     @Override
     public void execute(Player player) {
+        // iwan: [INTERAKSI] tandai bahwa pemain ingin berinteraksi frame ini
         player.requestInteract();
     }
 

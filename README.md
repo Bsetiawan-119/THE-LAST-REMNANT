@@ -135,6 +135,24 @@ docs/          panduan W2, laporan mingguan, preview peta
 Semua pixel art, font, dan SFX saat ini dibuat oleh `tools/generate_placeholder_assets.py`, sesuai mitigasi risiko di proposal: *"gunakan aset sementara sampai aset final siap"*.  
 Untuk mengganti aset, **timpa file dengan nama dan ukuran grid yang sama** (karakter: 16×24 px, 4 kolom × 4 baris; tile: 16×16). Kode Java tidak perlu diubah.
 
+### Stage 3: Jantung Kalpataru & 3 ending
+`assets/maps/jantung_kalpataru.tmx` memakai tileset `heart_tiles.png` dari paket aset (arena 30×20). Masuk otomatis dari panel Lift Akar.
+Gambar boss: `sprites/exitium.png` (8 frame 96×96), `exitium_kecil(_hit)`, `obj_cocoon`, `fx_root`, `fx_warning`, `fx_note`, `fx_cotton`, `fx_light_cone`. Latar ending di `assets/backgrounds/`.
+
+| Fase | Sang Exitium | Cara menang |
+|---|---|---|
+| 1 Kenang | Akar menembus lantai (ada bayangan merah dulu) | Hancurkan 4 kepompong daya |
+| 2 Sesal | Bernyanyi: layar gelap, Zentra melambat, Boneka datang | Tembak inti saat bernyanyi (tembakan pertama: topeng pecah, wajah Kruk) |
+| 3 Rindu | Cangkang runtuh, wujud kecil cepat keluar, dunia mimpi 16.40 | Tahan **L** untuk menyorot senter Kruk sampai Exitium membeku, lalu tusuk dengan pisau (peluru tidak mempan) |
+
+Pilihan sebelum bertarung memberi flag `teguh` / `ragu` / `maaf`. Setelah menang: twist Z-01, lalu permintaan ke Kalpataru:
+**A Bangun**, **B Yang Terlupakan**, **C Mimpi Abadi** (hanya muncul bila `ragu`). Ending A punya adegan tambahan bila `maaf`.
+Setelah Ending C menu memakai logo dan langit THE LAST DREAM. Mati di fase 3 → mimpi 16.40 → kembali ke checkpoint.
+
+### Akun & simpanan online (Supabase)
+Menu **AKUN** untuk daftar/masuk dengan email. Checkpoint & F5 ikut tersimpan ke akun, jadi bisa **LANJUTKAN** di laptop lain.
+Panduan langkah demi langkah: `docs/SUPABASE_SETUP.md`. Tanpa pengaturan, game tetap jalan offline.
+
 ### Peta Stage 2: Perpustakaan Arsip (W4)
 `assets/maps/perpustakaan_arsip.tmx` (136×34 tile) dibuat oleh `tools/generate_stage2_assets.py` dan boleh diedit di Tiled.
 Pratinjau: `docs/preview_perpustakaan_arsip.png` dan `docs/perpustakaan/*.png` (aula + tiap ruangan).

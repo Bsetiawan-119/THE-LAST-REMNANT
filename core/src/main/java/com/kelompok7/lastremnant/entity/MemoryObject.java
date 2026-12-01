@@ -34,6 +34,7 @@ public class MemoryObject extends Entity implements Interactable {
         for (int i = 0; i < MAX_MOTES; i++) moteLife[i] = MathUtils.random(1f);
     }
 
+    // iwan: [INTERAKSI] benda bercahaya kalau The Remnant aktif dan benda belum dipindai
     public boolean isResonating() {
         return device != null && device.isActive() && !device.hasScanned(echo.getId());
     }
@@ -81,6 +82,7 @@ public class MemoryObject extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [INTERAKSI] teks petunjuk: Periksa (Remnant mati), Pindai (belum), Lihat (sudah)
     public String getInteractLabel(InteractionContext ctx) {
         MemoryDevice d = ctx.getMemoryDevice();
         if (!d.isActive()) return "Periksa " + echo.getObjectName().toLowerCase();
@@ -94,9 +96,11 @@ public class MemoryObject extends Entity implements Interactable {
     }
 
     @Override
+    // iwan: [INTERAKSI] aksi E pada radio/layangan/foto
     public void interact(InteractionContext ctx) {
         MemoryDevice d = ctx.getMemoryDevice();
         if (!d.isActive()) {
+            // iwan: [INTERAKSI] Remnant belum aktif: hanya dialog periksa biasa
             ctx.startDialogue(echo.getInspectDialogueId(), null);
             return;
         }
@@ -105,6 +109,7 @@ public class MemoryObject extends Entity implements Interactable {
                     "JEJAK SUDAH TERSIMPAN. BUKA JURNAL UNTUK MEMBACA ULANG."), null);
             return;
         }
+        // iwan: [INTERAKSI] pindai: simpan ingatan ke jurnal, set flag scanned_<id>, lalu putar dialog gema ingatan
         JournalEntry entry = d.scan(echo);
         ctx.getStory().setFlag("scanned_" + echo.getId());
         ctx.onEchoScanned(echo, entry);

@@ -15,6 +15,7 @@ import com.kelompok7.lastremnant.memory.JournalEntry;
 import com.kelompok7.lastremnant.memory.MemoryDevice;
 import com.kelompok7.lastremnant.story.StoryManager;
 
+// iwan: [CHECKPOINT] satu pintu untuk simpan & muat checkpoint (pola Facade)
 public class CheckpointFacade {
     private final SaveStore store;
     private final StoryManager story;
@@ -36,12 +37,14 @@ public class CheckpointFacade {
         this.weapons = weapons;
     }
 
+    // iwan: [CHECKPOINT] simpan otomatis saat stage baru dimulai
     public SaveData autoSaveStageStart(String mapPath) {
         SaveData data = capture(mapPath, true);
         write(SaveSlot.AUTO, data);
         return data;
     }
 
+    // iwan: [CHECKPOINT] simpan sebelum pindah stage, supaya mati di stage baru tidak balik ke stage lama
     public SaveData saveForNextStage(String nextMapPath) {
         SaveData data = capture(nextMapPath, true);
         data.objective = "";
@@ -49,18 +52,22 @@ public class CheckpointFacade {
         return data;
     }
 
+    // iwan: [CHECKPOINT] simpan manual saat F5 ditekan
     public boolean manualSave(String mapPath) {
         return write(SaveSlot.MANUAL, capture(mapPath, false));
     }
 
+    // iwan: [CHECKPOINT] simpan checkpoint di posisi MC sekarang (masuk/keluar ruangan, dapat kunci, ganti fase boss)
     public boolean saveCheckpoint(String mapPath) {
         return write(SaveSlot.AUTO, capture(mapPath, false));
     }
 
+    // iwan: [CHECKPOINT] ambil checkpoint terakhir untuk hidup lagi setelah mati
     public SaveData loadRespawnPoint() {
         return store.load(SaveSlot.AUTO);
     }
 
+    // iwan: [CHECKPOINT] kembalikan flag, tujuan, jurnal, amulet, senjata, dan posisi MC dari simpanan
     public void restore(SaveData data) {
         if (data == null) return;
 
@@ -84,6 +91,7 @@ public class CheckpointFacade {
         }
     }
 
+    // iwan: [CHECKPOINT] potret kondisi game sekarang menjadi SaveData
     SaveData capture(String mapPath, boolean stageStart) {
         if (mapPath == null || mapPath.isEmpty()) throw new IllegalArgumentException("mapPath wajib ada");
         SaveData data = new SaveData();

@@ -18,6 +18,7 @@ public enum Direction {
         return ordinal();
     }
 
+    // iwan: [GERAK] ubah arah gerak (x,y) menjadi UP/DOWN/LEFT/RIGHT
     public static Direction fromVector(float x, float y, Direction fallback) {
         if (x == 0f && y == 0f) {
             return fallback;

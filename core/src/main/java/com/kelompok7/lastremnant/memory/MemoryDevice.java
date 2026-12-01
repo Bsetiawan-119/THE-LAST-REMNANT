@@ -34,6 +34,7 @@ public class MemoryDevice {
         return scanned.contains(echoId);
     }
 
+    // iwan: [INTERAKSI] The Remnant memindai benda: catat id benda dan tambah entri jurnal
     public JournalEntry scan(MemoryEcho echo) {
         if (!active) throw new IllegalStateException("The Remnant belum aktif");
         if (!scanned.add(echo.getId())) return null;

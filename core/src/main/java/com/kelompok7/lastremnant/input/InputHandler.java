@@ -16,6 +16,7 @@ public class InputHandler extends InputAdapter {
 
     public static InputHandler withDefaultBindings() {
         InputHandler h = new InputHandler();
+        // iwan: [GERAK] tombol W/A/S/D dan panah dipasangkan ke perintah jalan atas/bawah/kiri/kanan
         h.bindHeld(Keys.W, MoveCommand.UP);
         h.bindHeld(Keys.UP, MoveCommand.UP);
         h.bindHeld(Keys.S, MoveCommand.DOWN);
@@ -24,6 +25,7 @@ public class InputHandler extends InputAdapter {
         h.bindHeld(Keys.LEFT, MoveCommand.LEFT);
         h.bindHeld(Keys.D, MoveCommand.RIGHT);
         h.bindHeld(Keys.RIGHT, MoveCommand.RIGHT);
+        // iwan: [INTERAKSI] tombol E/Spasi/Enter dipasangkan ke perintah interaksi
         h.bindPress(Keys.E, InteractCommand.INSTANCE);
         h.bindPress(Keys.SPACE, InteractCommand.INSTANCE);
         h.bindPress(Keys.ENTER, InteractCommand.INSTANCE);
@@ -60,6 +62,7 @@ public class InputHandler extends InputAdapter {
     }
 
     @Override
+    // iwan: [GERAK] saat tombol ditekan, simpan tombolnya dan antrekan perintah sekali-tekan
     public boolean keyDown(int keycode) {
         boolean bound = heldBindings.containsKey(keycode) || pressBindings.containsKey(keycode);
         if (!bound) return false;
@@ -72,10 +75,12 @@ public class InputHandler extends InputAdapter {
     }
 
     @Override
+    // iwan: [GERAK] saat tombol dilepas, berhenti menjalankan perintah tahan (jalan berhenti)
     public boolean keyUp(int keycode) {
         return heldKeys.remove(keycode);
     }
 
+    // iwan: [GERAK] dipanggil tiap frame: jalankan semua perintah dari tombol yang sedang ditahan/ditekan
     public void handleInput(Player player) {
         if (!enabled) {
             pressedQueue.clear();
