@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+ <?xml version="1.0" encoding="UTF-8"?>
 <tileset version="1.10" tiledversion="1.10.2" name="heart" tilewidth="16" tileheight="16" spacing="2" margin="1" tilecount="21" columns="8">
  <image source="heart_tiles.png" width="144" height="54"/>
  <tile id="0"><properties><property name="name" value="plate"/><property name="solid" type="bool" value="false"/></properties></tile>

@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -89,8 +90,19 @@ public class AccountScreen extends ScreenAdapter {
             Label info = new Label(UiStyles.escape("Masuk supaya progres tersimpan online dan bisa dilanjutkan di laptop lain."), st.dim);
             info.setWrap(true);
             box.add(info).width(420).left().padTop(6).row();
-            TextField.TextFieldStyle fs = new TextField.TextFieldStyle(st.font, UiStyles.CREAM,
-                    st.solid(UiStyles.WARM), st.solid(new Color(0.36f, 0.9f, 0.86f, 0.35f)), st.tag);
+            Drawable fieldBg = st.solid(UiStyles.CREAM);
+            fieldBg.setLeftWidth(6f);
+            fieldBg.setRightWidth(6f);
+            Drawable fieldFocus = st.solid(new Color(1f, 0.95f, 0.8f, 1f));
+            fieldFocus.setLeftWidth(6f);
+            fieldFocus.setRightWidth(6f);
+            Drawable cursor = st.solid(UiStyles.INK);
+            cursor.setMinWidth(2f);
+            TextField.TextFieldStyle fs = new TextField.TextFieldStyle(st.font, UiStyles.INK,
+                    cursor, st.solid(new Color(0.36f, 0.9f, 0.86f, 0.6f)), fieldBg);
+            fs.focusedBackground = fieldFocus;
+            fs.messageFontColor = new Color(0.45f, 0.42f, 0.5f, 1f);
+            fs.focusedFontColor = UiStyles.INK;
             emailField = new TextField("", fs);
             emailField.setMessageText("email@contoh.com");
             passwordField = new TextField("", fs);
@@ -98,9 +110,9 @@ public class AccountScreen extends ScreenAdapter {
             passwordField.setPasswordCharacter('*');
             passwordField.setMessageText("minimal 6 karakter");
             box.add(new Label("Email", st.body)).left().padTop(10).row();
-            box.add(emailField).width(420).height(24).left().padTop(2).row();
+            box.add(emailField).width(420).height(26).left().padTop(2).row();
             box.add(new Label("Kata sandi", st.body)).left().padTop(8).row();
-            box.add(passwordField).width(420).height(24).left().padTop(2).row();
+            box.add(passwordField).width(420).height(26).left().padTop(2).row();
             Table row = new Table();
             row.add(button("MASUK", this::signIn)).padRight(10);
             row.add(button("DAFTAR", this::signUp)).padRight(10);
