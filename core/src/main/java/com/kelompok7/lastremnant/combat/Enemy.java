@@ -10,14 +10,12 @@ import com.kelompok7.lastremnant.entity.Entity;
 import com.kelompok7.lastremnant.entity.Player;
 import com.kelompok7.lastremnant.world.CollisionSystem;
 
-/** Boneka Stage 1. Senjata pemain mengenalinya lewat Damageable. */
 public final class Enemy extends Entity implements Damageable {
     private static final float DETECT_RADIUS = 75f;
     private static final float LOSE_RADIUS = 110f;
     private static final float ATTACK_INTERVAL = 1.2f;
     private static final float PATROL_RADIUS = 24f;
 
-    /** Strategy menentukan tindakan per frame. Masing-masing Boneka menyimpan progres AI sendiri. */
     public enum Behavior {
         PATROL {
             @Override void act(Enemy enemy, float delta) {

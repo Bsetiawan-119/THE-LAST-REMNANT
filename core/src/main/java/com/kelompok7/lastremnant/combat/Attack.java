@@ -1,26 +1,9 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : Attack.java
-//  Bagian  : Combat (data satu serangan)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  Kontrak : dibaca oleh WeaponSystem (Iqbal) dan Enemy/Health (Insan) lewat Damageable
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.kelompok7.lastremnant.entity.Direction;
 
-/**
- * Hasil satu kali menyerang. Senjata tidak tahu siapa yang kena; ia hanya
- * menjelaskan serangannya. WeaponSystem yang mencocokkan dengan target.
- * <ul>
- *   <li>{@link Kind#MELEE}      : area langsung di depan pemain, kena sekali di frame itu.</li>
- *   <li>{@link Kind#PROJECTILE} : peluru yang bergerak dari {@code area} ke arah {@code direction}.</li>
- * </ul>
- */
 public final class Attack {
-
     public enum Kind { MELEE, PROJECTILE }
 
     private final Kind kind;
@@ -67,7 +50,6 @@ public final class Attack {
         return direction;
     }
 
-    /** Salinan area supaya data serangan tidak bisa diubah dari luar. */
     public Rectangle getArea(Rectangle out) {
         return out.set(area);
     }

@@ -1,26 +1,10 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : MemoryDevice.java
-//  Bagian  : Puzzle, memory, quest ("The Remnant", alat pembaca memori)
-//  PJ      : Azzam Insan Kamil
-//  Minggu  : W2 = aktivasi, pindai gema, slot 3 fragmen
-//            W3 = dipakai Puzzle & QuestManager untuk menyimpan fragmen
-//  OOP     : ENCAPSULATION (status alat hanya berubah lewat method di bawah)
-//  Test    : core/src/test/.../memory/MemoryDeviceTest.java
-// =============================================================================
 package com.kelompok7.lastremnant.memory;
 
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectSet;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * Perangkat yang ditemukan zentra di dalam paket. Setelah aktif, bisa membaca
- * jejak memori dari benda (gema) dan menyimpan fragmen memori.
- * Semua hasil bacaan otomatis masuk ke {@link Journal}.
- */
 public class MemoryDevice {
-
     private final Journal journal;
     private final ObjectSet<String> scanned = new ObjectSet<>();
     private final Array<MemoryFragment> fragments = new Array<>();
@@ -46,18 +30,10 @@ public class MemoryDevice {
         return active;
     }
 
-    // ------------------------------------------------------------------ gema
-
     public boolean hasScanned(String echoId) {
         return scanned.contains(echoId);
     }
 
-    /**
-     * Baca gema memori dari sebuah benda dan catat di jurnal.
-     *
-     * @return entri jurnal baru, atau null bila gema ini sudah pernah dipindai
-     * @throws IllegalStateException bila alat belum aktif
-     */
     public JournalEntry scan(MemoryEcho echo) {
         if (!active) throw new IllegalStateException("The Remnant belum aktif");
         if (!scanned.add(echo.getId())) return null;
@@ -70,24 +46,17 @@ public class MemoryDevice {
     public int getScannedCount() {
         return scanned.size;
     }
-    // Daftar gema yang sudah dipindai, untuk disimpan.
+
     public Array<String> getScannedIds() {
         Array<String> out = new Array<>(scanned.size);
         for (String id : scanned) out.add(id);
         return out;
     }
 
-    // Tandai gema sudah dipindai saat memuat simpanan.
     public void restoreScanned(String echoId) {
         if (echoId != null && !echoId.isEmpty()) scanned.add(echoId);
     }
 
-    // ------------------------------------------------------------------ fragmen
-
-    /**
-     * Simpan fragmen memori (dipanggil oleh Puzzle / quest di W3).
-     * @return false bila alat penuh, belum aktif, atau fragmen sudah ada
-     */
     public boolean addFragment(MemoryFragment fragment) {
         if (!active || isComplete()) return false;
         for (MemoryFragment f : fragments) {
@@ -118,7 +87,6 @@ public class MemoryDevice {
         return capacity;
     }
 
-    /** Tiga fragmen terkumpul -> pilihan akhir boleh dibuka (W4). */
     public boolean isComplete() {
         return fragments.size >= capacity;
     }

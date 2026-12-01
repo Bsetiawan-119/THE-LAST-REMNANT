@@ -1,13 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : World.java
-//  Bagian  : Core gameplay & world (peta Tiled, layer, titik spawn)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W2 = loader peta + area uji (maps/test_area.tmx)
-//            W3 = peta Stage 1 Kota Kepompong (maps/kota_kepompong.tmx),
-//                 ukuran objek spawn + cari spawn berdasarkan nama (Warp, Barrier)
-//  LibGDX  : TiledMap, TmxMapLoader, OrthogonalTiledMapRenderer
-// =============================================================================
 package com.kelompok7.lastremnant.world;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -24,28 +14,13 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.IntArray;
 
-/**
- * Membungkus satu peta Tiled.
- * <p>
- * Kontrak layer (wajib diikuti saat membuat peta baru di Tiled):
- * <ul>
- *   <li>Tile layer <b>ground</b>, <b>detail</b> : digambar DI BAWAH karakter.</li>
- *   <li>Tile layer <b>overhead</b>              : digambar DI ATAS karakter (tajuk pohon, lampu).</li>
- *   <li>Object layer <b>collision</b>           : kotak-kotak yang tidak bisa dilewati.</li>
- *   <li>Object layer <b>entities</b>            : titik spawn; properti {@code kind} = player | npc | memory
- *       | weapon | dummy | warp | marker | barrier | inspect  (W3), serta penanda untuk modul lain:
- *       enemy | hiding | checkpoint | exit.</li>
- * </ul>
- */
 public class World implements Disposable {
-
-    /** Data titik spawn dari layer "entities". Posisi = tengah-bawah objek. */
     public static final class Spawn {
         public final String kind;
         public final String name;
         public final float x;
         public final float y;
-        /** Ukuran kotak objek di Tiled (dipakai Warp/Barrier/InspectPoint). */
+
         public final float width;
         public final float height;
         public final MapProperties properties;
@@ -64,7 +39,6 @@ public class World implements Disposable {
             this.properties = properties;
         }
 
-        /** Kotak objek dalam koordinat dunia (x,y = kiri-bawah). */
         public Rectangle bounds(Rectangle out) {
             return out.set(x - width / 2f, y, width, height);
         }
@@ -131,8 +105,6 @@ public class World implements Disposable {
         }
     }
 
-    // ------------------------------------------------------------------ render
-
     public void renderBelow(OrthographicCamera camera) {
         renderer.setView(camera);
         if (belowLayers.length > 0) renderer.render(belowLayers);
@@ -143,8 +115,6 @@ public class World implements Disposable {
         if (aboveLayers.length > 0) renderer.render(aboveLayers);
     }
 
-    // ------------------------------------------------------------------ getter
-
     public Array<Rectangle> getSolids() {
         return solids;
     }
@@ -153,8 +123,6 @@ public class World implements Disposable {
         return spawns;
     }
 
-    // Catatan: pakai loop index, bukan for-each. Array libGDX melarang iterator bersarang,
-    // dan method ini dipanggil dari DALAM loop getSpawns() (Warp mencari objek tujuan).
     public Spawn findSpawn(String kind) {
         for (int i = 0; i < spawns.size; i++) {
             if (spawns.get(i).kind.equals(kind)) return spawns.get(i);
@@ -162,12 +130,10 @@ public class World implements Disposable {
         return null;
     }
 
-    /** Cari spawn berdasarkan nama objek di Tiled (mis. target Warp "no17_dalam"). */
     public Spawn findSpawnByName(String name) {
         return findByName(spawns, name);
     }
 
-    /** Versi statis (bisa diuji tanpa memuat peta). Aman dipanggil di dalam loop {@code spawns}. */
     public static Spawn findByName(Array<Spawn> spawns, String name) {
         if (name == null) return null;
         for (int i = 0; i < spawns.size; i++) {
@@ -182,6 +148,11 @@ public class World implements Disposable {
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public String getProperty(String key, String fallback) {
+        Object v = map.getProperties().get(key);
+        return v == null ? fallback : String.valueOf(v);
     }
 
     @Override

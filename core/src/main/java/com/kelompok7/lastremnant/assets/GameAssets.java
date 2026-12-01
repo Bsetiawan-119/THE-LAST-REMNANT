@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : GameAssets.java
-//  Bagian  : Aset pixel art & audio (pemuat aset terpusat)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2
-//  LibGDX  : AssetManager, Texture, BitmapFont, Sound
-// =============================================================================
 package com.kelompok7.lastremnant.assets;
 
 import com.badlogic.gdx.Gdx;
@@ -19,28 +11,28 @@ import com.badlogic.gdx.utils.ObjectMap;
 import com.kelompok7.lastremnant.entity.CharacterSprites;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * Satu-satunya tempat yang memuat & membuang aset. Modul lain meminta aset
- * berdasarkan "kunci" (nama file tanpa ekstensi), jadi mengganti aset sementara
- * dengan aset final cukup menimpa file di folder assets/.
- */
 public class GameAssets implements Disposable {
-
     private static final String[] SPRITES = {
             "zentra", "sari", "darto", "shadow", "glow", "indicator",
             "obj_kite", "obj_photo", "obj_radio", "obj_parcel", "remnant_icon",
-            // W3 (Iqbal): senjata, peluru, boneka latihan, penghalang Stage 1
+
             "weapon_knife", "weapon_pistol", "bullet", "dummy", "dummy_broken",
             "secret_shelf", "secret_shelf_open", "rubble_gate",
-            // W3 (Carlos): Zentra, Boneka, Kruk
-            "zentra", "zentra_awake", "zentra_mask", "boneka", "boneka_hit", "kruk"
+
+            "zentra_awake", "zentra_mask", "boneka", "boneka_hit", "kruk",
+
+            "penghapus", "puzzle_box", "puzzle_box_open"
     };
     private static final String[] UI = {
             "panel", "tag", "cursor", "slot_empty", "slot_full", "vignette", "pixel",
-            "menu_sky", "menu_far", "menu_near"
+            "menu_sky", "menu_far", "menu_near",
+
+            "puzzle_panel", "puzzle_dial_sel",
+            "puzzle_emblem_kenang", "puzzle_emblem_sesal", "puzzle_emblem_rindu"
     };
     private static final String[] SFX = {"blip", "select", "confirm", "scan", "journal",
-            "slash", "shot", "reload", "pickup", "empty"};   // W3: sfx combat (Iqbal)
+            "slash", "shot", "reload", "pickup", "empty",
+            "dial", "unlock", "rustle"};
     private static final String FONT = "fonts/font.fnt";
 
     private final AssetManager manager = new AssetManager();
@@ -50,7 +42,6 @@ public class GameAssets implements Disposable {
     private BitmapFont font;
     private float sfxVolume = 0.7f;
 
-    /** Muat semua aset secara sinkron (aset prototype kecil, < 1 detik). */
     public void loadAll() {
         for (String s : SPRITES) queueTexture(s, "sprites/" + s + ".png");
         for (String s : UI) queueTexture(s, "ui/" + s + ".png");
@@ -63,7 +54,7 @@ public class GameAssets implements Disposable {
         manager.finishLoading();
 
         font = manager.get(FONT, BitmapFont.class);
-        font.getData().markupEnabled = true;   // dipakai efek mesin ketik di DialogueUI
+        font.getData().markupEnabled = true;
         font.setUseIntegerPositions(true);
     }
 
@@ -72,15 +63,12 @@ public class GameAssets implements Disposable {
         manager.load(path, Texture.class);
     }
 
-    // ------------------------------------------------------------------ getter
-
     public Texture texture(String key) {
         String p = paths.get(key);
         if (p == null) throw new IllegalArgumentException("Aset tidak terdaftar: " + key);
         return manager.get(p, Texture.class);
     }
 
-    /** TextureRegion utuh dari sebuah tekstur (di-cache). */
     public TextureRegion region(String key) {
         TextureRegion r = regions.get(key);
         if (r == null) {
@@ -90,7 +78,6 @@ public class GameAssets implements Disposable {
         return r;
     }
 
-    /** Animasi karakter 4 arah dari spritesheet 16x24 (di-cache per kunci). */
     public CharacterSprites characterSprites(String key) {
         CharacterSprites s = characters.get(key);
         if (s == null) {
@@ -101,7 +88,6 @@ public class GameAssets implements Disposable {
         return s;
     }
 
-    /** Potret untuk DialogueUI. Karakter = kepala dari sprite; selain itu = gambar utuh. */
     public TextureRegion portrait(String key) {
         if (key == null || !paths.containsKey(key)) return null;
         Texture t = texture(key);
@@ -116,8 +102,6 @@ public class GameAssets implements Disposable {
     public String readData(String file) {
         return Gdx.files.internal("data/" + file).readString("UTF-8");
     }
-
-    // ------------------------------------------------------------------ audio
 
     public void play(String sfx) {
         play(sfx, 1f, 1f);

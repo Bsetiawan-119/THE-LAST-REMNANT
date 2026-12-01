@@ -1,16 +1,6 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : MemoryFragment.java
-//  Bagian  : Puzzle, memory, quest (satu dari tiga fragmen memori utama)
-//  PJ      : Azzam Insan Kamil
-//  Minggu  : W2 = struktur data & slot di MemoryDevice
-//            W3 = diberikan oleh Puzzle (2 buah) dan quest NPC (1 buah)
-// =============================================================================
 package com.kelompok7.lastremnant.memory;
 
-/** Fragmen memori tentang asal-usul Brown Teddy. */
 public final class MemoryFragment {
-
     private final String id;
     private final String title;
     private final String text;

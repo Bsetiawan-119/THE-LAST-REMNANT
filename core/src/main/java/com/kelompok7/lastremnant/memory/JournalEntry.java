@@ -1,15 +1,6 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : JournalEntry.java
-//  Bagian  : Puzzle, memory, quest (satu catatan di jurnal)
-//  PJ      : Azzam Insan Kamil
-//  Minggu  : W2
-// =============================================================================
 package com.kelompok7.lastremnant.memory;
 
-/** Satu halaman jurnal zentra. */
 public final class JournalEntry {
-
     public enum Category {
         NOTE("CATATAN"),
         ECHO("GEMA"),

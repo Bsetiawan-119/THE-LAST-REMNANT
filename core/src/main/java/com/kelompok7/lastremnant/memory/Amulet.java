@@ -1,6 +1,5 @@
 package com.kelompok7.lastremnant.memory;
 
-/** Tiga bagian kunci Kalpataru memakai slot MemoryDevice yang sudah ada. */
 public enum Amulet {
     KENANG("kenang", "Kenang", "Liontin perunggu berbentuk daun dari radio Pak Darto."),
     SESAL("sesal", "Sesal", "Amulet dari brankas di Perpustakaan Arsip."),

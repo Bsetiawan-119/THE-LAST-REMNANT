@@ -1,12 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : WeaponPickup.java
-//  Bagian  : Combat (senjata yang tergeletak di lantai)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  OOP     : INHERITANCE (extends Entity), COMPOSITION (membungkus satu Weapon),
-//            POLYMORPHISM (Interactable: bisa diambil dengan E seperti benda lain)
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -18,12 +9,7 @@ import com.kelompok7.lastremnant.entity.Entity;
 import com.kelompok7.lastremnant.entity.Interactable;
 import com.kelompok7.lastremnant.entity.InteractionContext;
 
-/**
- * Senjata di lantai. Objek senjatanya tetap sama saat diambil lalu dibuang lagi,
- * jadi sisa peluru ikut tersimpan (tidak ada senjata/peluru yang "lahir" dua kali).
- */
 public class WeaponPickup extends Entity implements Interactable {
-
     private final Weapon weapon;
     private final Rectangle interactBounds = new Rectangle();
     private WeaponSystem owner;
@@ -55,7 +41,6 @@ public class WeaponPickup extends Entity implements Interactable {
         batch.draw(sprite, x - sprite.getRegionWidth() / 2f, y + 1 + bob);
     }
 
-    /** Jarak (kuadrat) dari titik kaki pemain ke benda ini. */
     public float distance2(float px, float py) {
         float dx = position.x - px;
         float dy = position.y + 3f - py;
@@ -70,14 +55,11 @@ public class WeaponPickup extends Entity implements Interactable {
         this.owner = owner;
     }
 
-    // ------------------------------------------------------------------ Interactable
-
     @Override
     public Rectangle getInteractBounds() {
         return interactBounds.set(position.x - 8f, position.y - 4f, 16f, 14f);
     }
 
-    /** "Ambil pistol" / "Ambil peluru pistol" / "Tukar pipa dengan pistol". */
     @Override
     public String getInteractLabel(InteractionContext ctx) {
         return describeFor(ctx.getPlayer().getInventory());

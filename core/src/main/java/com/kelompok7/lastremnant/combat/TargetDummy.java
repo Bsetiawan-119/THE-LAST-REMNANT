@@ -1,13 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : TargetDummy.java
-//  Bagian  : Combat (sasaran latihan sementara)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  OOP     : INHERITANCE (extends Entity), POLYMORPHISM (Damageable)
-//  Catatan : Pengganti sementara Boneka sampai Enemy + Health (Insan) siap.
-//            Enemy cukup implements Damageable; WeaponSystem tidak perlu diubah.
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -15,9 +5,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
 import com.kelompok7.lastremnant.entity.Entity;
 
-/** Boneka diam yang bisa dipukul/ditembak. Dipakai untuk uji senjata di peta. */
 public class TargetDummy extends Entity implements Damageable {
-
     private static final float FLASH_TIME = 0.12f;
 
     private final TextureRegion sprite;
@@ -55,8 +43,6 @@ public class TargetDummy extends Entity implements Damageable {
     public boolean isSolid() {
         return isAlive();
     }
-
-    // ------------------------------------------------------------------ Damageable
 
     @Override
     public Rectangle getHurtbox() {

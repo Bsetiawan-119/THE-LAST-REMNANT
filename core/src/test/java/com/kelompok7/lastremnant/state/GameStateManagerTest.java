@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test GameStateManager (State pattern)
-//  PJ : Budiman Setiawan  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.state;
 
 import static org.junit.Assert.assertEquals;
@@ -15,11 +11,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class GameStateManagerTest {
-
     private Array<String> log;
     private GameStateManager gsm;
 
-    /** State palsu yang mencatat setiap pemanggilan. */
     private class FakeState implements GameState {
         final String name;
         final boolean consumesKeys;
@@ -99,7 +93,6 @@ public class GameStateManagerTest {
 
     @Test
     public void stateBolehMemopDirinyaSaatEnter() {
-        // kasus nyata: dialog kosong langsung selesai ketika dibuka
         FakeState explore = new FakeState("explore", false);
         gsm.set(explore);
         gsm.push(new GameState() {

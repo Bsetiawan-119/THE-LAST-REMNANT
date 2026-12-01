@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : DialogueRepository.java
-//  Bagian  : Dialogue & story (pemuat naskah dari JSON)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2  (naskah ditulis di W1, sekarang dipindah ke assets/data/dialogues.json)
-//  Test    : core/src/test/.../dialogue/DialogueRepositoryTest.java
-// =============================================================================
 package com.kelompok7.lastremnant.dialogue;
 
 import com.badlogic.gdx.utils.Array;
@@ -13,21 +5,7 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.ObjectMap;
 
-/**
- * Semua dialog game, dibaca dari JSON. Penulis naskah cukup mengedit
- * {@code assets/data/dialogues.json}, tidak perlu menyentuh kode Java.
- * <pre>
- * { "dialogues": [
- *   { "id": "sari_intro", "start": "a", "nodes": [
- *     { "id": "a", "speaker": "sari", "text": "...", "next": "b", "actions": ["flag:met_sari"] },
- *     { "id": "b", "speaker": "zentra", "text": "...", "choices": [
- *         { "text": "...", "next": "c", "if": "!asked", "actions": ["flag:asked"] } ] }
- *   ]}
- * ]}
- * </pre>
- */
 public class DialogueRepository {
-
     private final ObjectMap<String, Dialogue> dialogues = new ObjectMap<>();
 
     public static DialogueRepository fromJson(String json) {

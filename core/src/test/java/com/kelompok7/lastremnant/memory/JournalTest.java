@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test Journal & MemoryDatabase
-//  PJ : Azzam Insan Kamil  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.memory;
 
 import static org.junit.Assert.assertEquals;
@@ -13,7 +9,6 @@ import com.badlogic.gdx.utils.Array;
 import org.junit.Test;
 
 public class JournalTest {
-
     private static JournalEntry note(String id) {
         return new JournalEntry(id, JournalEntry.Category.NOTE, "Judul " + id, "Isi");
     }

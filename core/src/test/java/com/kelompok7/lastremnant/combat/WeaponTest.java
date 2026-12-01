@@ -1,8 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test Weapon / Knife / Pistol
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W3
-//  Kriteria: cooldown konsisten, peluru tervalidasi, isi ulang benar
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import static org.junit.Assert.assertEquals;
@@ -18,7 +13,6 @@ import com.kelompok7.lastremnant.util.Constants;
 import org.junit.Test;
 
 public class WeaponTest {
-
     private final Vector2 origin = new Vector2(100, 100);
 
     @Test
@@ -42,7 +36,7 @@ public class WeaponTest {
             k.update(1f / 60f);
             frames++;
         }
-        // 0.35 detik pada 60 FPS = 21 frame (toleransi pembulatan 1 frame)
+
         assertEquals(Math.round(Constants.KNIFE_COOLDOWN * 60f), frames, 1);
     }
 

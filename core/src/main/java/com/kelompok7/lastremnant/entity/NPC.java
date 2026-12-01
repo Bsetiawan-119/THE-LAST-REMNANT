@@ -1,12 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : NPC.java
-//  Bagian  : Dialogue & story (warga Depok Selatan yang bisa diajak bicara)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2 = perilaku dasar + pemilihan dialog sesuai flag
-//            W3 = konten NPC tambahan (cukup tambah data di characters.json & peta)
-//  OOP     : INHERITANCE (extends Entity), POLYMORPHISM (Interactable)
-// =============================================================================
 package com.kelompok7.lastremnant.entity;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -17,13 +8,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.kelompok7.lastremnant.story.CharacterInfo;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * NPC berdiri di tempat, sesekali menoleh, dan menghadap zentra saat diajak bicara.
- * Dialog yang dipakai dipilih dari aturan di {@link CharacterInfo} sesuai flag cerita,
- * jadi isi percakapan berubah seiring progres tanpa if-else di kode.
- */
 public class NPC extends Entity implements Interactable {
-
     private static final Direction[] IDLE_LOOKS = {Direction.DOWN, Direction.LEFT, Direction.RIGHT, Direction.DOWN};
 
     private final CharacterInfo info;
@@ -48,7 +33,6 @@ public class NPC extends Entity implements Interactable {
         if (talking) return;
         lookTimer -= delta;
         if (lookTimer <= 0f) {
-            // menoleh sebentar lalu kembali ke arah semula: terasa hidup tanpa AI rumit
             facing = facing == homeFacing ? IDLE_LOOKS[MathUtils.random(IDLE_LOOKS.length - 1)] : homeFacing;
             lookTimer = facing == homeFacing ? MathUtils.random(3f, 6f) : MathUtils.random(0.8f, 1.6f);
         }
@@ -69,8 +53,6 @@ public class NPC extends Entity implements Interactable {
     public boolean isSolid() {
         return true;
     }
-
-    // ------------------------------------------------------------------ Interactable
 
     @Override
     public Rectangle getInteractBounds() {
@@ -99,8 +81,6 @@ public class NPC extends Entity implements Interactable {
             lookTimer = MathUtils.random(2f, 4f);
         });
     }
-
-    // ------------------------------------------------------------------ helper
 
     public void faceTowards(Vector2 target) {
         facing = Direction.fromVector(target.x - position.x, target.y - position.y, facing);

@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test StoryManager & CharacterDatabase
-//  PJ : Carlos Ricardo Dwi Saputra  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.story;
 
 import static org.junit.Assert.assertEquals;
@@ -14,7 +10,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class StoryManagerTest {
-
     private StoryManager story;
     private Array<String> events;
 

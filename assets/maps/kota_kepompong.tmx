@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Stage 1: Kota Kepompong (dibangkitkan tools/generate_stage1_assets.py, PJ Iqbal). Buka & edit di Tiled. -->
+<!-- Stage 1: Kota Kepompong (dibangkitkan tools/generate_stage1_assets.py). Buka & edit di Tiled. -->
 <map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="80" height="44" tilewidth="16" tileheight="16" infinite="0" nextlayerid="6" nextobjectid="125">
  <properties>
   <property name="displayName" value="Kota Kepompong"/>

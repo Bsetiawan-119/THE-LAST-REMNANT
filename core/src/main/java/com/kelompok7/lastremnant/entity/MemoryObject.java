@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : MemoryObject.java
-//  Bagian  : Puzzle, memory, quest (benda yang menyimpan jejak memori)
-//  PJ      : Azzam Insan Kamil
-//  Minggu  : W2
-//  OOP     : INHERITANCE (extends Entity), POLYMORPHISM (Interactable)
-// =============================================================================
 package com.kelompok7.lastremnant.entity;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -18,15 +10,7 @@ import com.kelompok7.lastremnant.memory.JournalEntry;
 import com.kelompok7.lastremnant.memory.MemoryDevice;
 import com.kelompok7.lastremnant.memory.MemoryEcho;
 
-/**
- * Benda biasa (radio, foto, layangan) yang menyimpan gema memori.
- * <ul>
- *   <li>Tanpa The Remnant  : zentra hanya bisa memeriksa (deskripsi singkat).</li>
- *   <li>Dengan The Remnant : benda berpendar; dipindai -> kilas balik + entri jurnal.</li>
- * </ul>
- */
 public class MemoryObject extends Entity implements Interactable {
-
     private static final int MAX_MOTES = 6;
 
     private final MemoryEcho echo;
@@ -50,7 +34,6 @@ public class MemoryObject extends Entity implements Interactable {
         for (int i = 0; i < MAX_MOTES; i++) moteLife[i] = MathUtils.random(1f);
     }
 
-    /** Berpendar hanya bila alat aktif dan gema belum dibaca. */
     public boolean isResonating() {
         return device != null && device.isActive() && !device.hasScanned(echo.getId());
     }
@@ -76,7 +59,7 @@ public class MemoryObject extends Entity implements Interactable {
             float pulse = 0.35f + 0.25f * MathUtils.sin(time * 3f);
             batch.setColor(0.45f, 1f, 0.95f, pulse);
             batch.draw(glow, x - 8f, y - 8f);
-            // butiran cahaya naik pelan: visual "memori yang ingin diingat"
+
             if (pixel != null) {
                 for (int i = 0; i < MAX_MOTES; i++) {
                     float a = 1f - moteLife[i];
@@ -91,8 +74,6 @@ public class MemoryObject extends Entity implements Interactable {
             batch.draw(sprite, x, y + bob);
         }
     }
-
-    // ------------------------------------------------------------------ Interactable
 
     @Override
     public Rectangle getInteractBounds() {

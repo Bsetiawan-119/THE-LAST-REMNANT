@@ -1,20 +1,8 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : DialogueNode.java
-//  Bagian  : Dialogue & story (satu baris dialog)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2
-// =============================================================================
 package com.kelompok7.lastremnant.dialogue;
 
 import com.badlogic.gdx.utils.Array;
 
-/**
- * Satu "kotak" di pohon dialog: siapa yang bicara, apa katanya, lalu ke mana.
- * Jika punya pilihan, pemain harus memilih; jika tidak, lanjut ke {@code nextId}.
- */
 public final class DialogueNode {
-
     private final String id;
     private final String speakerId;
     private final String text;

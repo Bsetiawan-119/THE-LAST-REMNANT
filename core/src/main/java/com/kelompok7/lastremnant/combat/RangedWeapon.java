@@ -1,28 +1,10 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : RangedWeapon.java
-//  Bagian  : Combat (senjata berpeluru)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  OOP     : INHERITANCE (extends Weapon), ENCAPSULATION (peluru hanya berubah
-//            lewat tembak / isi ulang / absorb, selalu tervalidasi)
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.kelompok7.lastremnant.entity.Direction;
 
-/**
- * Senjata dengan magasin dan peluru cadangan.
- * <ul>
- *   <li>Tembak memakai 1 peluru di magasin.</li>
- *   <li>Isi ulang memindahkan peluru cadangan ke magasin setelah {@code reloadTime} detik.</li>
- *   <li>Selama isi ulang senjata tidak bisa menembak.</li>
- * </ul>
- */
 public abstract class RangedWeapon extends Weapon {
-
     private static final float BULLET_SIZE = 3f;
 
     private final int magazineSize;
@@ -58,8 +40,6 @@ public abstract class RangedWeapon extends Weapon {
         }
     }
 
-    // ------------------------------------------------------------------ Weapon
-
     @Override
     protected boolean canFire() {
         return loaded > 0 && !isReloading();
@@ -74,14 +54,12 @@ public abstract class RangedWeapon extends Weapon {
 
     @Override
     protected Attack createAttack(Vector2 origin, Direction facing) {
-        // peluru muncul dari tangan (sedikit di atas kaki, sedikit di depan badan)
         float hx = origin.x + facing.dx * 7f - BULLET_SIZE / 2f;
         float hy = origin.y + 7f + facing.dy * 5f - BULLET_SIZE / 2f;
         tmp.set(hx, hy, BULLET_SIZE, BULLET_SIZE);
         return Attack.projectile(getId(), getDamage(), facing, tmp, projectileSpeed, projectileRange);
     }
 
-    /** Pistol kedua yang dipungut: semua pelurunya masuk cadangan. */
     @Override
     public boolean absorb(Weapon other) {
         if (other == this || !(other instanceof RangedWeapon) || !other.getId().equals(getId())) return false;
@@ -98,13 +76,6 @@ public abstract class RangedWeapon extends Weapon {
         return loaded + "/" + magazineSize + " | " + reserve;
     }
 
-    // ------------------------------------------------------------------ amunisi
-
-    /**
-     * Mulai isi ulang.
-     *
-     * @return false bila magasin sudah penuh, cadangan kosong, atau sedang isi ulang
-     */
     public boolean startReload() {
         if (isReloading() || loaded >= magazineSize || reserve <= 0) return false;
         if (reloadTime <= 0f) {

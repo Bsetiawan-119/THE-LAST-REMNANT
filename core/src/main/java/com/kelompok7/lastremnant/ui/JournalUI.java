@@ -1,12 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : JournalUI.java
-//  Bagian  : UI & game flow (layar jurnal: daftar catatan + isi + slot fragmen)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2 = versi awal (menampilkan Journal milik Insan)
-//            W3 = disambungkan ke QuestManager lewat Observer (daftar quest aktif)
-//  LibGDX  : Scene2D (Table, ScrollPane, Label)
-// =============================================================================
 package com.kelompok7.lastremnant.ui;
 
 import com.badlogic.gdx.graphics.Color;
@@ -26,22 +17,7 @@ import com.kelompok7.lastremnant.memory.Journal;
 import com.kelompok7.lastremnant.memory.JournalEntry;
 import com.kelompok7.lastremnant.memory.MemoryDevice;
 
-/**
- * Jurnal zentra.
- * <pre>
- * +--------------------------------------------------------------+
- * | JURNAL zentra                               <> <> <>  Fragmen 0/3|
- * |--------------------------------------------------------------|
- * | > Paket tanpa pengirim  |  CATATAN                            |
- * |   The Remnant           |  Paket tanpa pengirim               |
- * |   Lagu di radio ... *   |  Alamat: Gg. Kenanga No. 17 ...      |
- * |--------------------------------------------------------------|
- * | [W/S] Pilih    [J/Esc] Tutup                                 |
- * +--------------------------------------------------------------+
- * </pre>
- */
 public class JournalUI {
-
     private static final float LIST_W = 196f;
     private static final float BODY_W = 330f;
 
@@ -119,7 +95,7 @@ public class JournalUI {
         entries = journal.getEntries();
         rebuildList();
         rebuildSlots();
-        // buka di catatan terbaru yang belum dibaca, atau entri terakhir
+
         int start = entries.size - 1;
         for (int i = 0; i < entries.size; i++) {
             if (!entries.get(i).isRead()) {
@@ -151,8 +127,6 @@ public class JournalUI {
     public boolean isOpen() {
         return open;
     }
-
-    // ------------------------------------------------------------------ internal
 
     private void rebuildList() {
         list.clearChildren();

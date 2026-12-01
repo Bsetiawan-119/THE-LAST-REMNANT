@@ -1,10 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : CharacterDatabase.java
-//  Bagian  : Dialogue & story (pemuat data tokoh dari JSON)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2
-// =============================================================================
 package com.kelompok7.lastremnant.story;
 
 import com.badlogic.gdx.utils.Array;
@@ -12,9 +5,7 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.badlogic.gdx.utils.ObjectMap;
 
-/** Membaca {@code assets/data/characters.json}. */
 public class CharacterDatabase {
-
     private static final CharacterInfo NARRATOR =
             new CharacterInfo("narrator", "", null, null, 1f, CharacterInfo.Style.NARRATION, null);
 
@@ -44,7 +35,6 @@ public class CharacterDatabase {
         return db;
     }
 
-    /** Selalu mengembalikan objek (narator) supaya UI tidak perlu cek null. */
     public CharacterInfo get(String id) {
         CharacterInfo c = characters.get(id);
         return c != null ? c : NARRATOR;

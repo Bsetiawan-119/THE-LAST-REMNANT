@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test MemoryDevice
-//  PJ : Azzam Insan Kamil  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.memory;
 
 import static org.junit.Assert.assertEquals;
@@ -14,7 +10,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class MemoryDeviceTest {
-
     private Journal journal;
     private MemoryDevice device;
     private MemoryEcho radio;
@@ -58,10 +53,10 @@ public class MemoryDeviceTest {
         assertFalse(device.isComplete());
         assertTrue(device.addFragment(new MemoryFragment("f1", "Satu", "...")));
         assertTrue(device.addFragment(new MemoryFragment("f2", "Dua", "...")));
-        assertFalse(device.addFragment(new MemoryFragment("f2", "Dua lagi", "...")));   // dobel
+        assertFalse(device.addFragment(new MemoryFragment("f2", "Dua lagi", "...")));
         assertTrue(device.addFragment(new MemoryFragment("f3", "Tiga", "...")));
         assertTrue(device.isComplete());
-        assertFalse(device.addFragment(new MemoryFragment("f4", "Empat", "...")));      // penuh
+        assertFalse(device.addFragment(new MemoryFragment("f4", "Empat", "...")));
         assertEquals(3, device.getFragmentCount());
         assertEquals(3, journal.size());
     }

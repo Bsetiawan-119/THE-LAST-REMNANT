@@ -15,9 +15,7 @@ import com.kelompok7.lastremnant.memory.JournalEntry;
 import com.kelompok7.lastremnant.memory.MemoryDevice;
 import com.kelompok7.lastremnant.story.StoryManager;
 
-// Pattern FACADE: satu pintu untuk simpan & checkpoint, menyembunyikan 6 subsistem dari GameScreen.
 public class CheckpointFacade {
-
     private final SaveStore store;
     private final StoryManager story;
     private final MemoryDevice device;
@@ -38,14 +36,12 @@ public class CheckpointFacade {
         this.weapons = weapons;
     }
 
-    // Simpan otomatis saat stage dimulai, jadi titik respawn.
     public SaveData autoSaveStageStart(String mapPath) {
         SaveData data = capture(mapPath, true);
         write(SaveSlot.AUTO, data);
         return data;
     }
 
-    // Simpan progres lalu arahkan ke stage berikutnya.
     public SaveData saveForNextStage(String nextMapPath) {
         SaveData data = capture(nextMapPath, true);
         data.objective = "";
@@ -53,17 +49,18 @@ public class CheckpointFacade {
         return data;
     }
 
-    // Simpan manual (F5) beserta posisi Zentra.
     public boolean manualSave(String mapPath) {
         return write(SaveSlot.MANUAL, capture(mapPath, false));
     }
 
-    // Ambil checkpoint awal stage untuk respawn.
+    public boolean saveCheckpoint(String mapPath) {
+        return write(SaveSlot.AUTO, capture(mapPath, false));
+    }
+
     public SaveData loadRespawnPoint() {
         return store.load(SaveSlot.AUTO);
     }
 
-    // Kembalikan progres dari data simpanan ke semua subsistem.
     public void restore(SaveData data) {
         if (data == null) return;
 
@@ -87,7 +84,6 @@ public class CheckpointFacade {
         }
     }
 
-    // Rekam kondisi game saat ini menjadi SaveData.
     SaveData capture(String mapPath, boolean stageStart) {
         if (mapPath == null || mapPath.isEmpty()) throw new IllegalArgumentException("mapPath wajib ada");
         SaveData data = new SaveData();
@@ -131,7 +127,6 @@ public class CheckpointFacade {
         return data;
     }
 
-    // Tulis ke penyimpanan, gagal tulis tidak membuat game crash.
     private boolean write(SaveSlot slot, SaveData data) {
         try {
             store.save(slot, data);
@@ -142,7 +137,6 @@ public class CheckpointFacade {
         }
     }
 
-    // Kembalikan senjata pungutan dan pilih senjata yang terakhir dipegang.
     private void restoreWeapons(SaveData data) {
         Inventory inv = player.getInventory();
         for (SaveData.WeaponSave ws : data.weapons) {
@@ -159,7 +153,6 @@ public class CheckpointFacade {
         }
     }
 
-    // Hapus senjata di lantai yang sudah dimiliki, supaya peluru tidak dobel.
     private void removeFromFloor(String weaponId) {
         if (weapons == null) return;
         Array<WeaponPickup> floor = weapons.getFloorItems();
@@ -171,7 +164,6 @@ public class CheckpointFacade {
         }
     }
 
-    // Ubah teks kategori jurnal kembali ke enum.
     private static JournalEntry.Category parseCategory(String name) {
         try {
             return JournalEntry.Category.valueOf(name);

@@ -3,6 +3,7 @@
   "characters": [
     { "id": "zentra",        "name": "Zentra",          "sprite": "zentra",      "voice": 1.0 },
     { "id": "zentra_mask", "name": "Pria Bertopeng",  "sprite": "zentra_mask", "voice": 0.92 },
+    { "id": "exitium",     "name": "Sang Exitium",    "voice": 0.6, "style": "system" },
     { "id": "kruk",        "name": "Kruk",            "sprite": "kruk",        "voice": 1.32 },
     { "id": "warga",       "name": "Warga",           "voice": 0.88,           "style": "echo" },
     { "id": "kalpataru",   "name": "Kalpataru",       "voice": 0.65,           "style": "system" },

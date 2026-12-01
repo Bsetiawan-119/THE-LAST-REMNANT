@@ -1,23 +1,8 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : DialogueSession.java
-//  Bagian  : Dialogue & story (mesin penjalan dialog saat runtime)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2
-//  Test    : core/src/test/.../dialogue/DialogueSessionTest.java
-// =============================================================================
 package com.kelompok7.lastremnant.dialogue;
 
 import com.badlogic.gdx.utils.Array;
 
-/**
- * Menjalankan satu {@link Dialogue}: menyimpan posisi node sekarang, menyaring
- * pilihan berdasarkan flag, dan mengirim aksi ke {@link DialogueActionHandler}.
- * <p>
- * Kelas ini murni logika (tanpa grafis). Tampilan diurus DialogueUI (Setiawan).
- */
 public class DialogueSession {
-
     private final Dialogue dialogue;
     private final FlagQuery flags;
     private final DialogueActionHandler handler;
@@ -33,24 +18,18 @@ public class DialogueSession {
         this.handler = handler != null ? handler : a -> { };
     }
 
-    /** Masuk ke node awal. Aman dipanggil sekali saja. */
     public void start() {
         if (started) return;
         started = true;
         enter(dialogue.getStartId());
     }
 
-    /** Lanjut ke baris berikutnya. Diabaikan bila pemain sedang harus memilih. */
     public boolean advance() {
         if (finished || current == null || isWaitingForChoice()) return false;
         enter(current.getNextId());
         return true;
     }
 
-    /**
-     * Ambil pilihan ke-{@code index} dari {@link #getVisibleChoices()}.
-     * @return false bila index tidak valid
-     */
     public boolean choose(int index) {
         if (!isWaitingForChoice() || index < 0 || index >= visibleChoices.size) return false;
         DialogueChoice choice = visibleChoices.get(index);
@@ -80,9 +59,6 @@ public class DialogueSession {
         for (DialogueAction a : actions) handler.onDialogueAction(a);
     }
 
-    // ------------------------------------------------------------------ getter
-
-    /** True bila node sekarang punya pilihan yang lolos syarat. */
     public boolean isWaitingForChoice() {
         return current != null && visibleChoices.size > 0;
     }

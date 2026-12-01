@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test InputHandler + Command + Player
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.input;
 
 import static org.junit.Assert.assertEquals;
@@ -17,7 +13,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class InputHandlerTest {
-
     private static final float DT = 0.1f;
     private InputHandler input;
     private Player player;
@@ -25,7 +20,7 @@ public class InputHandlerTest {
     @Before
     public void setUp() {
         input = InputHandler.withDefaultBindings();
-        player = new Player(100, 100, null);       // tanpa collision & tanpa grafis
+        player = new Player(100, 100, null);
     }
 
     private void frame() {
@@ -76,7 +71,7 @@ public class InputHandlerTest {
         input.keyDown(Keys.E);
         input.handleInput(player);
         assertTrue(player.consumeInteractRequest());
-        input.handleInput(player);                 // E masih ditahan, tapi bukan tekan baru
+        input.handleInput(player);
         assertFalse(player.consumeInteractRequest());
     }
 
@@ -103,7 +98,7 @@ public class InputHandlerTest {
     public void kontrolBisaDiganti() {
         input.bindHeld(Keys.L, MoveCommand.RIGHT);
         input.unbind(Keys.D);
-        assertFalse(input.keyDown(Keys.D));        // tidak lagi dipakai
+        assertFalse(input.keyDown(Keys.D));
         input.keyDown(Keys.L);
         frame();
         assertTrue(player.getX() > 100f);
@@ -112,7 +107,7 @@ public class InputHandlerTest {
 
     @Test
     public void tombolTakTerpakaiDiteruskan() {
-        assertFalse(input.keyDown(Keys.J));        // J dipakai GameState, bukan InputHandler
+        assertFalse(input.keyDown(Keys.J));
     }
 
     @Test
@@ -130,7 +125,7 @@ public class InputHandlerTest {
         assertEquals(Direction.UP, Direction.fromVector(0.2f, 1f, Direction.DOWN));
         assertEquals(Direction.LEFT, Direction.fromVector(-1f, 0.3f, Direction.DOWN));
         assertEquals(Direction.RIGHT, Direction.fromVector(0f, 0f, Direction.RIGHT));
-        // diagonal sempurna mempertahankan arah lama jika masih searah
+
         assertEquals(Direction.RIGHT, Direction.fromVector(1f, 1f, Direction.RIGHT));
         assertEquals(Direction.LEFT, Direction.parse("left", Direction.DOWN));
         assertEquals(Direction.DOWN, Direction.parse("ngawur", Direction.DOWN));

@@ -1,15 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Test integrasi data naskah (W2)
-//  PJ : Carlos (naskah) + Insan (memori)  ·  dijaga bersama saat integrasi
-//
-//  Memastikan file JSON di assets/data saling cocok:
-//   - semua dialog valid (next/choice menunjuk node yang ada)
-//   - semua aturan dialog NPC menunjuk dialog yang ada
-//   - semua gema memori menunjuk dialog inspect/echo yang ada
-//   - semua pembicara di naskah terdaftar di characters.json
-//   - semua aksi memakai tipe yang dikenal GameScreen
-//  Jika ada yang salah ketik, test ini gagal SEBELUM game dijalankan.
-// =============================================================================
 package com.kelompok7.lastremnant.data;
 
 import static org.junit.Assert.assertTrue;
@@ -35,9 +23,9 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class StoryDataIntegrityTest {
-
     private static final Set<String> KNOWN_ACTIONS =
-            new HashSet<>(Arrays.asList("flag", "unflag", "objective", "device", "note", "sfx", "toast", "amulet"));
+            new HashSet<>(Arrays.asList("flag", "unflag", "objective", "device", "note", "sfx", "toast", "amulet",
+                    "stage", "checkpoint"));
     private static final Set<String> KNOWN_SFX =
             new HashSet<>(Arrays.asList("blip", "select", "confirm", "scan", "journal"));
 
@@ -53,7 +41,6 @@ public class StoryDataIntegrityTest {
         memoriesJson = read(dir.resolve("memories.json"));
     }
 
-    /** Gradle menjalankan test dari folder core/, IDE kadang dari root. */
     private static Path findDataDir() {
         for (String candidate : new String[]{"../assets/data", "assets/data"}) {
             Path p = Paths.get(candidate);
@@ -68,7 +55,7 @@ public class StoryDataIntegrityTest {
 
     @Test
     public void semuaDialogValid() {
-        DialogueRepository repo = DialogueRepository.fromJson(dialoguesJson);   // validate() di dalamnya
+        DialogueRepository repo = DialogueRepository.fromJson(dialoguesJson);
         assertTrue(repo.has("intro"));
     }
 

@@ -1,8 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test CollisionSystem
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W2
-//  Jalankan: ./gradlew core:test
-// =============================================================================
 package com.kelompok7.lastremnant.world;
 
 import static org.junit.Assert.assertEquals;
@@ -17,12 +12,10 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class CollisionSystemTest {
-
     private static final float EPS = 0.0001f;
     private Array<Rectangle> solids;
     private CollisionSystem collision;
 
-    /** Entity dummy untuk menguji tabrakan antar-entity. */
     private static class Block extends Entity {
         private final boolean solid;
 
@@ -39,7 +32,7 @@ public class CollisionSystemTest {
     @Before
     public void setUp() {
         solids = new Array<>();
-        solids.add(new Rectangle(50, 0, 10, 100));     // tembok vertikal di x 50..60
+        solids.add(new Rectangle(50, 0, 10, 100));
         collision = new CollisionSystem(solids, new Rectangle(0, 0, 200, 200));
     }
 
@@ -56,23 +49,23 @@ public class CollisionSystemTest {
     public void berhentiTepatDiDepanTembok() {
         Rectangle box = new Rectangle(35, 10, 10, 6);
         assertTrue(collision.move(box, 20, 0, null));
-        assertEquals(40f, box.x, EPS);             // sisi kanan box = 50 = sisi kiri tembok
+        assertEquals(40f, box.x, EPS);
     }
 
     @Test
     public void meluncurSepanjangTemboSaatDiagonal() {
         Rectangle box = new Rectangle(40, 10, 10, 6);
         collision.move(box, 5, 5, null);
-        assertEquals(40f, box.x, EPS);             // X tertahan
-        assertEquals(15f, box.y, EPS);             // Y tetap jalan
+        assertEquals(40f, box.x, EPS);
+        assertEquals(15f, box.y, EPS);
     }
 
     @Test
     public void tidakMenembusTembokTipisSaatSangatCepat() {
         solids.clear();
-        solids.add(new Rectangle(30, 0, 2, 100));  // tembok setebal 2 px
+        solids.add(new Rectangle(30, 0, 2, 100));
         Rectangle box = new Rectangle(10, 10, 10, 6);
-        collision.move(box, 60, 0, null);          // lompatan besar (lag)
+        collision.move(box, 60, 0, null);
         assertEquals(20f, box.x, EPS);
     }
 
@@ -90,18 +83,18 @@ public class CollisionSystemTest {
 
     @Test
     public void entitySolidMenghalangiYangTidakSolidTidak() {
-        Block npc = new Block(100, 150, true);     // hitbox x 95..105, y 150..156
+        Block npc = new Block(100, 150, true);
         Block ghost = new Block(100, 170, false);
         collision.addEntity(npc);
         collision.addEntity(ghost);
 
         Rectangle box = new Rectangle(80, 150, 10, 6);
         collision.move(box, 20, 0, null);
-        assertEquals(85f, box.x, EPS);             // berhenti di depan NPC
+        assertEquals(85f, box.x, EPS);
 
         Rectangle box2 = new Rectangle(80, 170, 10, 6);
         collision.move(box2, 20, 0, null);
-        assertEquals(100f, box2.x, EPS);           // menembus entity tidak solid
+        assertEquals(100f, box2.x, EPS);
     }
 
     @Test
@@ -117,6 +110,6 @@ public class CollisionSystemTest {
     public void isBlockedMendeteksiTumpangTindih() {
         assertTrue(collision.isBlocked(new Rectangle(45, 10, 10, 6), null));
         assertFalse(collision.isBlocked(new Rectangle(10, 10, 10, 6), null));
-        assertTrue(collision.isBlocked(new Rectangle(-5, 10, 10, 6), null));   // keluar peta
+        assertTrue(collision.isBlocked(new Rectangle(-5, 10, 10, 6), null));
     }
 }

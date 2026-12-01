@@ -6,9 +6,7 @@ import com.badlogic.gdx.utils.Json;
 import com.badlogic.gdx.utils.JsonWriter;
 import com.badlogic.gdx.utils.SerializationException;
 
-// Simpan SaveData sebagai file JSON di folder saves/.
 public class LocalSaveStore implements SaveStore {
-
     private static final String DIR = "saves/";
 
     private final Json json = new Json();
@@ -24,7 +22,6 @@ public class LocalSaveStore implements SaveStore {
         json.setElementType(SaveData.class, "weapons", SaveData.WeaponSave.class);
     }
 
-    // Tulis ke file sementara dulu supaya file lama tidak rusak.
     @Override
     public void save(SaveSlot slot, SaveData data) {
         FileHandle tmp = Gdx.files.local(DIR + slot.fileName + ".tmp");
@@ -32,7 +29,6 @@ public class LocalSaveStore implements SaveStore {
         tmp.moveTo(file(slot));
     }
 
-    // Baca file simpanan, kembalikan null bila kosong atau rusak.
     @Override
     public SaveData load(SaveSlot slot) {
         FileHandle f = file(slot);

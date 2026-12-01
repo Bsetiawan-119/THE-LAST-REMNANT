@@ -1,16 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Test integritas peta Stage 1 (kota_kepompong.tmx)
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W3
-//
-//  Membaca file TMX langsung (tanpa OpenGL) lalu memastikan:
-//   - layer wajib ada, semua objek di dalam peta, id senjata/memori/target warp valid
-//   - titik spawn tidak berada di dalam tembok
-//   - alur Stage 1 bisa dituntaskan (tidak ada jalan buntu):
-//       kepompong -> pistol -> pintu No. 17 -> radio -> (rak terbuka) -> TV
-//       -> (puing terbuka) -> jalan ke Perpustakaan Arsip
-//   - ruang rahasia & jalan keluar TIDAK bisa dicapai sebelum flag-nya aktif
-//  Kalau peta diedit di Tiled lalu ada yang rusak, test ini yang pertama gagal.
-// =============================================================================
 package com.kelompok7.lastremnant.world;
 
 import static org.junit.Assert.assertEquals;
@@ -40,15 +27,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class Stage1MapIntegrityTest {
-
-    /** Objek Tiled (koordinat Tiled: y ke bawah). */
     private static final class Obj {
         String name;
         String kind;
         Rectangle rect;
         ObjectMap<String, String> props = new ObjectMap<>();
 
-        /** Titik kaki = tengah-bawah kotak (sama seperti World.Spawn). */
         int footTileX() {
             return (int) ((rect.x + rect.width / 2f) / Constants.TILE_SIZE);
         }
@@ -103,8 +87,6 @@ public class Stage1MapIntegrityTest {
             }
         }
     }
-
-    // ================================================================== struktur
 
     @Test
     public void layerWajibAda() {
@@ -214,13 +196,10 @@ public class Stage1MapIntegrityTest {
         }
     }
 
-    // ================================================================== alur Stage 1
-
     @Test
     public void alurStage1BisaDituntaskan() {
         Obj start = first("player");
 
-        // 1. rak & puing masih tertutup
         boolean[][] reach = flood(start, grid(false, false));
         assertReachable(reach, find("pistol_pos_ronda"), "pistol");
         assertReachable(reach, find("pintu_no17"), "pintu No. 17");
@@ -229,13 +208,11 @@ public class Stage1MapIntegrityTest {
         assertFalse("ruang rahasia terbuka sebelum radio dipindai", touches(reach, find("tv_rekaman")));
         assertFalse("jalan keluar terbuka sebelum TV ditonton", touches(reach, find("ke_perpustakaan")));
 
-        // 2. radio dipindai -> rak bergeser
         reach = flood(start, grid(true, false));
         assertReachable(reach, find("tv_rekaman"), "TV ruang rahasia");
         assertReachable(reach, find("catatan_kalpataru"), "catatan Kalpataru");
         assertFalse("jalan keluar terbuka sebelum TV ditonton", touches(reach, find("ke_perpustakaan")));
 
-        // 3. TV ditonton -> puing terbuka
         reach = flood(start, grid(true, true));
         assertReachable(reach, find("ke_perpustakaan"), "jalan ke Perpustakaan Arsip");
     }
@@ -247,9 +224,6 @@ public class Stage1MapIntegrityTest {
         assertReachable(reach, find("pistol_pos_ronda"), "kembali ke kota");
     }
 
-    // ================================================================== helper
-
-    /** true = tile tidak bisa dilewati. Barrier dihitung tertutup kecuali flag-nya dianggap aktif. */
     private static boolean[][] grid(boolean radioScanned, boolean tvWatched) {
         int t = Constants.TILE_SIZE;
         boolean[][] b = new boolean[height][width];
@@ -263,7 +237,7 @@ public class Stage1MapIntegrityTest {
         }
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                cell.set(x * t + 3, y * t + 3, t - 6, t - 6);   // tengah tile (toleransi tepi)
+                cell.set(x * t + 3, y * t + 3, t - 6, t - 6);
                 for (Rectangle r : blockers) {
                     if (r.overlaps(cell)) {
                         b[y][x] = true;
@@ -275,7 +249,6 @@ public class Stage1MapIntegrityTest {
         return b;
     }
 
-    /** Flood fill 4 arah + loncatan lewat warp. */
     private static boolean[][] flood(Obj start, boolean[][] blocked) {
         boolean[][] seen = new boolean[height][width];
         ArrayDeque<int[]> q = new ArrayDeque<>();
@@ -310,7 +283,6 @@ public class Stage1MapIntegrityTest {
         q.add(new int[]{x, y});
     }
 
-    /** Objek bisa dicapai bila pemain bisa berdiri di tile objek atau tepat di sebelahnya. */
     private static boolean touches(boolean[][] reach, Obj o) {
         int t = Constants.TILE_SIZE;
         int x0 = (int) (o.rect.x / t) - 1;

@@ -1,14 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : Inventory.java
-//  Bagian  : Combat (dua slot senjata + pisau tetap)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  OOP     : ENCAPSULATION -> isi slot hanya berubah lewat pickup()/drop()/select(),
-//            jadi aturan "pisau tetap" dan "tanpa duplikasi" tidak bisa dilanggar
-//  Pattern : OBSERVER (subject) -> InventoryListener (HUD senjata/peluru)
-//  Test    : core/src/test/.../combat/InventoryTest.java
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.math.Vector2;
@@ -16,22 +5,7 @@ import com.badlogic.gdx.utils.Array;
 import com.kelompok7.lastremnant.entity.Direction;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * Inventori senjata Zentra.
- * <pre>
- *   slot 0      : pisau (tetap, tidak bisa dibuang/ditukar)
- *   slot 1..n   : senjata pungutan (default n = 2)
- * </pre>
- * Aturan (kriteria penerimaan "dua slot + pisau tetap, ambil/buang tanpa duplikasi"):
- * <ul>
- *   <li>Benda yang sama tidak bisa ada di dua slot.</li>
- *   <li>Senjata sejenis yang dipungut digabung pelurunya, tidak memakan slot baru.</li>
- *   <li>Slot penuh: senjata di tangan ditukar dan dikembalikan ke pemanggil untuk diletakkan di lantai.</li>
- *   <li>Ganti senjata membatalkan isi ulang.</li>
- * </ul>
- */
 public class Inventory {
-
     public static final int KNIFE_SLOT = 0;
 
     private final Weapon[] slots;
@@ -50,24 +24,15 @@ public class Inventory {
         slots[KNIFE_SLOT] = fixedWeapon;
     }
 
-    // ------------------------------------------------------------------ per frame
-
-    /** Hitung cooldown & isi ulang semua senjata. */
     public void update(float delta) {
         for (Weapon w : slots) {
             if (w != null) w.update(delta);
         }
         boolean reloading = isActiveReloading();
-        if (wasReloading && !reloading) notifyAmmo(getActive());   // isi ulang selesai
+        if (wasReloading && !reloading) notifyAmmo(getActive());
         wasReloading = reloading;
     }
 
-    /**
-     * Serang dengan senjata di tangan. Pistol kosong otomatis mulai isi ulang
-     * (bila ada cadangan) supaya pemain tidak terjebak menekan tombol serang.
-     *
-     * @return serangan baru atau null bila senjata belum siap
-     */
     public Attack attack(Vector2 origin, Direction facing) {
         Weapon w = getActive();
         Attack a = w.tryAttack(origin, facing);
@@ -83,7 +48,6 @@ public class Inventory {
         return a;
     }
 
-    /** @return true bila isi ulang dimulai. */
     public boolean reload() {
         Weapon w = getActive();
         if (!(w instanceof RangedWeapon)) return false;
@@ -95,13 +59,6 @@ public class Inventory {
         return started;
     }
 
-    // ------------------------------------------------------------------ slot
-
-    /**
-     * Pilih slot. Slot kosong tidak bisa dipilih.
-     *
-     * @return true bila senjata di tangan berganti
-     */
     public boolean select(int index) {
         if (index < 0 || index >= slots.length || slots[index] == null || index == activeIndex) return false;
         cancelReload();
@@ -110,7 +67,6 @@ public class Inventory {
         return true;
     }
 
-    /** Pindah ke slot terisi berikutnya (berputar kembali ke pisau). */
     public boolean selectNext() {
         for (int step = 1; step < slots.length; step++) {
             int i = (activeIndex + step) % slots.length;
@@ -119,18 +75,13 @@ public class Inventory {
         return false;
     }
 
-    /**
-     * Ambil senjata dari lantai.
-     *
-     * @return hasil; untuk {@link PickupResult.Type#SWAPPED} senjata lama ada di {@code getDropped()}
-     */
     public PickupResult pickup(Weapon weapon) {
         if (weapon == null) throw new IllegalArgumentException("senjata null");
-        if (indexOf(weapon) >= 0) return PickupResult.rejected();           // benda yang sama
+        if (indexOf(weapon) >= 0) return PickupResult.rejected();
 
         int same = indexOfId(weapon.getId());
         if (same >= 0) {
-            if (!slots[same].absorb(weapon)) return PickupResult.rejected(); // mis. pisau kedua
+            if (!slots[same].absorb(weapon)) return PickupResult.rejected();
             notifyAmmo(slots[same]);
             return PickupResult.merged();
         }
@@ -144,7 +95,6 @@ public class Inventory {
             }
         }
 
-        // penuh: tukar dengan senjata di tangan; kalau sedang pegang pisau, tukar slot 1
         int target = activeIndex == KNIFE_SLOT ? 1 : activeIndex;
         cancelReload();
         Weapon old = slots[target];
@@ -155,11 +105,6 @@ public class Inventory {
         return PickupResult.swapped(old);
     }
 
-    /**
-     * Buang senjata di tangan. Pisau tidak bisa dibuang.
-     *
-     * @return senjata yang dibuang (untuk diletakkan di lantai), atau null
-     */
     public Weapon dropActive() {
         Weapon w = getActive();
         if (!w.isDroppable()) return null;
@@ -180,8 +125,6 @@ public class Inventory {
         wasReloading = false;
     }
 
-    // ------------------------------------------------------------------ getter
-
     public Weapon getActive() {
         return slots[activeIndex];
     }
@@ -198,7 +141,6 @@ public class Inventory {
         return slots.length;
     }
 
-    /** Jumlah senjata dipegang, termasuk pisau. */
     public int getWeaponCount() {
         int n = 0;
         for (Weapon w : slots) {
@@ -236,8 +178,6 @@ public class Inventory {
         }
         return -1;
     }
-
-    // ------------------------------------------------------------------ observer
 
     public void addListener(InventoryListener l) {
         if (l != null && !listeners.contains(l, true)) listeners.add(l);

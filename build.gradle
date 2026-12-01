@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7 · Root build
-//  Bagian : Integrasi & testing (setup repo W1)
-// =============================================================================
 allprojects {
     apply plugin: 'eclipse'
     apply plugin: 'idea'

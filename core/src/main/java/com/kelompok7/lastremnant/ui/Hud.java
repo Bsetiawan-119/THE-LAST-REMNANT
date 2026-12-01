@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : Hud.java
-//  Bagian  : UI & game flow (tampilan di atas layar saat eksplorasi)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2
-//  Pattern : OBSERVER (pengamat)  ->  mendengarkan StoryManager (tujuan) & Journal (entri baru)
-// =============================================================================
 package com.kelompok7.lastremnant.ui;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -22,19 +14,7 @@ import com.kelompok7.lastremnant.memory.JournalListener;
 import com.kelompok7.lastremnant.memory.MemoryDevice;
 import com.kelompok7.lastremnant.story.StoryListener;
 
-/**
- * Isi HUD:
- * <pre>
- *  +-------------------+                         +------------------+
- *  | TUJUAN            |      [ toast ]          | [ikon] THE REMNANT|
- *  | Antar paket ke... |                         |  <> <> <>  0/3   |
- *  +-------------------+                         +------------------+
- *
- *                    [E] Bicara dengan Bu Sari          [J] Jurnal (1 baru)
- * </pre>
- */
 public class Hud implements StoryListener, JournalListener {
-
     private static final float TOAST_TIME = 2.6f;
 
     private final UiStyles st;
@@ -67,7 +47,6 @@ public class Hud implements StoryListener, JournalListener {
         this.device = device;
         this.journal = journal;
 
-        // --- tujuan (kiri atas) ---
         objectiveLabel = new Label("", st.body);
         objectiveLabel.setWrap(true);
         objectivePanel.setBackground(st.panel);
@@ -76,7 +55,6 @@ public class Hud implements StoryListener, JournalListener {
         objectivePanel.add(objectiveLabel).width(196).left().padTop(2);
         objectivePanel.setVisible(false);
 
-        // --- status The Remnant (kanan atas) ---
         devicePanel.setBackground(st.panel);
         devicePanel.pad(7, 10, 8, 10);
         Table top = new Table();
@@ -94,7 +72,6 @@ public class Hud implements StoryListener, JournalListener {
         devicePanel.add(slotRow).left().padTop(4);
         devicePanel.setVisible(false);
 
-        // --- petunjuk interaksi (bawah tengah) ---
         promptLabel = new Label("", st.plain);
         promptBox = new Container<>(promptLabel);
         promptBox.setBackground(st.panel);
@@ -113,7 +90,6 @@ public class Hud implements StoryListener, JournalListener {
         root.add(journalHint).colspan(2).right().bottom();
         stage.addActor(root);
 
-        // --- toast & banner lokasi (melayang, tidak ikut tabel) ---
         toastLabel = new Label("", st.body);
         toastBox = new Container<>(toastLabel);
         toastBox.setBackground(st.panel);
@@ -134,11 +110,9 @@ public class Hud implements StoryListener, JournalListener {
         refreshCounters();
     }
 
-    /** Dipanggil tiap frame oleh GameScreen. */
     public void update(float delta) {
         refreshCounters();
 
-        // antrean toast: satu per satu, supaya tidak menumpuk
         if (toastTimer > 0f) {
             toastTimer -= delta;
         } else if (toastQueue.notEmpty()) {
@@ -176,9 +150,6 @@ public class Hud implements StoryListener, JournalListener {
         }
     }
 
-    // ------------------------------------------------------------------ API
-
-    /** null = sembunyikan petunjuk. */
     public void setPrompt(String text) {
         if (text == null) {
             if (currentPrompt != null) promptBox.setVisible(false);
@@ -210,12 +181,9 @@ public class Hud implements StoryListener, JournalListener {
                 Actions.delay(0.4f), Actions.fadeIn(0.8f), Actions.delay(2.2f), Actions.fadeOut(1f)));
     }
 
-    /** Sembunyikan elemen eksplorasi saat jurnal terbuka (toast tetap muncul). */
     public void setExplorationVisible(boolean visible) {
         root.setVisible(visible);
     }
-
-    // ------------------------------------------------------------------ Observer
 
     @Override
     public void onObjectiveChanged(String objective) {

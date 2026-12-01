@@ -1,23 +1,10 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : CharacterInfo.java
-//  Bagian  : Dialogue & story (data tokoh)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2
-// =============================================================================
 package com.kelompok7.lastremnant.story;
 
 import com.badlogic.gdx.utils.Array;
 import com.kelompok7.lastremnant.dialogue.Conditions;
 import com.kelompok7.lastremnant.dialogue.FlagQuery;
 
-/**
- * Data satu tokoh / pembicara: nama tampil, sprite, warna suara, dan aturan
- * dialog mana yang dipakai sesuai progres cerita.
- */
 public final class CharacterInfo {
-
-    /** "Jika syarat terpenuhi, pakai dialog ini". Dicek berurutan dari atas. */
     public static final class DialogueRule {
         public final String condition;
         public final String dialogueId;
@@ -28,7 +15,6 @@ public final class CharacterInfo {
         }
     }
 
-    /** Gaya teks di DialogueUI: biasa, kilas balik memori, suara mesin, narasi. */
     public enum Style { NORMAL, ECHO, SYSTEM, NARRATION }
 
     private final String id;
@@ -50,7 +36,6 @@ public final class CharacterInfo {
         this.rules = rules != null ? rules : new Array<>();
     }
 
-    /** Dialog pertama yang syaratnya terpenuhi, atau null bila tidak ada. */
     public String pickDialogue(FlagQuery flags) {
         for (DialogueRule r : rules) {
             if (Conditions.test(r.condition, flags)) return r.dialogueId;
@@ -70,7 +55,6 @@ public final class CharacterInfo {
         return spriteKey;
     }
 
-    /** Kunci potret di DialogueUI. Default: sama dengan sprite karakter. */
     public String getPortraitKey() {
         return portraitKey != null ? portraitKey : spriteKey;
     }

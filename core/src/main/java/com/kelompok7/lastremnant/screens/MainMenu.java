@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : MainMenu.java
-//  Bagian  : UI & game flow (menu utama)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2
-//  LibGDX  : Screen, Scene2D, SpriteBatch (latar parallax)
-// =============================================================================
 package com.kelompok7.lastremnant.screens;
 
 import com.badlogic.gdx.Gdx;
@@ -38,12 +30,7 @@ import com.kelompok7.lastremnant.assets.GameAssets;
 import com.kelompok7.lastremnant.ui.UiStyles;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * Menu utama: kota senja dengan parallax, butiran "memori" melayang naik,
- * pilihan Mulai / Kontrol / Keluar. Bisa dengan keyboard maupun mouse.
- */
 public class MainMenu extends ScreenAdapter {
-
     private static final String[] ITEMS = {"MULAI", "KONTROL", "KELUAR"};
     private static final int MOTES = 48;
 
@@ -99,7 +86,6 @@ public class MainMenu extends ScreenAdapter {
         root.setFillParent(true);
         root.pad(24, 40, 18, 40);
 
-        // judul dengan bayangan tebal ala game pixel
         Label shadow = new Label("THE LAST REMNANT", new Label.LabelStyle(st.font, UiStyles.INK));
         shadow.setFontScale(3f);
         Label title = new Label("THE LAST REMNANT", st.warm);
@@ -183,8 +169,6 @@ public class MainMenu extends ScreenAdapter {
         stage.addActor(controlsPanel);
     }
 
-    // ------------------------------------------------------------------ Screen
-
     @Override
     public void show() {
         InputMultiplexer mux = new InputMultiplexer(new InputAdapter() {
@@ -206,7 +190,7 @@ public class MainMenu extends ScreenAdapter {
         bgCamera.position.set(Constants.WORLD_WIDTH / 2f, Constants.WORLD_HEIGHT / 2f, 0f);
         bgCamera.update();
         batch.setProjectionMatrix(bgCamera.combined);
-        batch.setColor(1f, 1f, 1f, 1f);   // reset warna sisa Scene2D
+        batch.setColor(1f, 1f, 1f, 1f);
         batch.begin();
         batch.draw(sky, 0, 0);
         drawScrolling(far, time * 3f);
@@ -219,7 +203,6 @@ public class MainMenu extends ScreenAdapter {
         stage.draw();
     }
 
-    /** Gambar lapisan yang bergulir horizontal tanpa batas (tekstur Repeat). */
     private void drawScrolling(Texture tex, float offset) {
         int src = MathUtils.floor(offset) % tex.getWidth();
         batch.draw(tex, 0, 0, (int) Constants.WORLD_WIDTH, (int) Constants.WORLD_HEIGHT,
@@ -261,8 +244,6 @@ public class MainMenu extends ScreenAdapter {
     public void dispose() {
         stage.dispose();
     }
-
-    // ------------------------------------------------------------------ menu
 
     private boolean handleKey(int keycode) {
         if (leaving) return true;

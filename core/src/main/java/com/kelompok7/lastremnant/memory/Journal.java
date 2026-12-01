@@ -1,24 +1,11 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : Journal.java
-//  Bagian  : Puzzle, memory, quest (jurnal zentra: catatan, gema, fragmen)
-//  PJ      : Azzam Insan Kamil
-//  Minggu  : W2
-//  OOP     : ENCAPSULATION (daftar entri hanya bisa dibaca, ditambah lewat addEntry)
-//  Pattern : OBSERVER (subject)
-//  Test    : core/src/test/.../memory/JournalTest.java
-// =============================================================================
 package com.kelompok7.lastremnant.memory;
 
 import com.badlogic.gdx.utils.Array;
 
-/** Kumpulan catatan zentra, urut sesuai waktu ditemukan. */
 public class Journal {
-
     private final Array<JournalEntry> entries = new Array<>();
     private final Array<JournalListener> listeners = new Array<>();
 
-    /** @return false bila entri dengan id yang sama sudah ada (tidak ditambah dua kali). */
     public boolean addEntry(JournalEntry entry) {
         if (entry == null || contains(entry.getId())) return false;
         entries.add(entry);
@@ -33,7 +20,6 @@ public class Journal {
         return false;
     }
 
-    /** Salinan baca-saja; mengubahnya tidak memengaruhi jurnal. */
     public Array<JournalEntry> getEntries() {
         return new Array<>(entries);
     }

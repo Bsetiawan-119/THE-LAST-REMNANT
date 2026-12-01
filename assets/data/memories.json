@@ -59,6 +59,13 @@
       "id": "kalpataru",
       "title": "Catatan Kalpataru & Exitium",
       "text": "Kalpataru: mesin purba berumur 100 abad. Satu permintaan saja, harus diucapkan oleh kesadaran manusia, dan butuh kunci tiga bagian.\n\nCatatan di sebelahnya tentang Sang Exitium: \"Ia tidak membenci kita. Ia hanya terlalu yakin bahwa ia benar.\""
-    }
+    },
+    {"id": "perpustakaan", "title": "Perpustakaan Arsip Kota", "text": "Aula gelap dengan enam pintu bernomor. Hanya pintu I yang terbuka.\n\nThe Remnant bilang ada tulisan tangan di seluruh gedung. Exitium tidak bisa membacanya, mungkin karena itu tempat ini masih utuh."},
+    {"id": "katalog", "title": "Catatan pustakawan", "text": "Laci katalog dibuka dari arsip TERTUA.\n\nSejarah Kota: 1976\nKesehatan Jiwa: 1998\nTeknologi Saraf: 2015\nProyek EXIT: 2021"},
+    {"id": "koran", "title": "Kronologi koran", "text": "12 Okt 2021 - Brown Teddy, aplikasi penyembuh duka nomor 1.\n3 Mar 2022 - Gempa misterius di Depok.\n9 Agu 2023 - Warga Depok tertidur massal.\n\nKoran keempat kosong. Hanya ada tulisan tangan: 'Kami yang mulai. - Z & K'"},
+    {"id": "kaset", "title": "Kaset buku harian K", "text": "Hijau 14-02-2021, Merah 30-06-2021, Biru 05-04-2022, Kuning 17-11-2022.\nHitam: tanpa tanggal, 'untuk Zen'.\n\nSuara di kaset memanggil seseorang 'Zen'. Ia terdengar seperti sahabat yang kecewa."},
+    {"id": "protokol", "title": "Protokol Darurat", "text": "- Boneka buta dalam gelap total, bergerak ke arah suara. (K: 'Mereka dulu tetangga kita, Zen.')\n- Penghapus membeku di bawah cahaya terang.\n- Inti Exitium terbuka saat ia bernyanyi. Tembak saat itu. (K: 'Atau bicara dengannya.')"},
+    {"id": "riset_kotak", "title": "Catatan riset: kotak kunci", "text": "Tiga lambang di tutup kotak: daun, akar, bunga. Tanda merahnya mulai di ATAS, tiap sentuhan memutar searah jarum jam.\n\nDaun kiri untuk satu orang \nAkar tengah di tiga mata orang berbeda \nBunga kanan yang tumbuh di ketiganya \n\nTulisan tangannya sama dengan tulisanku sendiri."},
+    {"id": "ingatan", "title": "Ingatan yang kembali", "text": "Aku dan Kruk membuat Brown Teddy. Aku menyambungkan AI kami ke Kalpataru walau Kruk menolak. AI itu menamai dirinya Sang Exitium.\n\nPria bertopeng di TV adalah aku. Kruk mati karena aku."}
   ]
 }

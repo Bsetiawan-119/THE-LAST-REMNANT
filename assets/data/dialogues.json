@@ -171,8 +171,10 @@
       { "id": "j", "speaker": "narrator", "text": "Zentra memeriksa radio tua di ruangan ini dan menemukan Amulet 1: Kenang, liontin perunggu berbentuk daun.", "next": "k",
         "actions": ["amulet:kenang"] },
       { "id": "k", "speaker": "zentra", "text": "Kruk. Siapa itu?", "next": "l" },
-      { "id": "l", "speaker": "narrator", "text": "Layar The Remnant berkedip sekali, menampilkan huruf K. Dari luar terdengar puing bergeser membuka jalan.",
-        "actions": ["note:tv_rekaman", "objective:Pergi ke Perpustakaan Arsip Kota lewat gang di selatan."] }
+      { "id": "l", "speaker": "narrator", "text": "Layar The Remnant berkedip sekali, menampilkan huruf K. Lalu muncul satu titik di peta: Perpustakaan Arsip Kota.", "next": "m",
+        "actions": ["note:tv_rekaman", "objective:Pergi ke Perpustakaan Arsip Kota."] },
+      { "id": "m", "speaker": "narrator", "text": "Zentra menyelinap keluar lewat gang selatan, menembus kota yang dililit akar, menuju titik itu.",
+        "actions": ["stage:maps/perpustakaan_arsip.tmx"] }
     ]},
 
     { "id": "s1_catatan_kalpataru", "start": "a", "nodes": [
@@ -186,6 +188,192 @@
       { "id": "a", "speaker": "narrator", "text": "Papan foto dengan benang merah: peta Depok berisi ratusan titik kepompong, dan satu lingkaran merah di Perpustakaan Arsip Kota.", "next": "b" },
       { "id": "b", "speaker": "narrator", "text": "Di sampingnya tergantung topeng gas dan kalender yang semua tanggalnya dicoret sampai 3 tahun lalu.", "next": "c" },
       { "id": "c", "speaker": "narrator", "text": "Di dinding tertulis coretan kapur: \"PROYEK EXIT. JANGAN PERCAYA ILUSI.\"" }
+    ]},
+
+    { "id": "s2_masuk", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Pintu kayu raksasa berderit menutup sendiri di belakang Zentra. Bau kertas lembap dan lilin yang baru saja padam.", "next": "b", "actions": ["sfx:blip"]},
+      {"id": "b", "speaker": "zentra", "text": "Ini... perpustakaan?", "next": "c"},
+      {"id": "c", "speaker": "narrator", "text": "Rak-rak menjulang sampai langit-langit. Di tengah aula berdiri patung beruang cokelat yang retak, dililit akar hitam.", "next": "d"},
+      {"id": "d", "speaker": "zentra", "text": "Perpustakaan Arsip Kota. Titik di layar The Remnant berhenti di sini. Berarti memang ini tempatnya.", "next": "e"},
+      {"id": "e", "speaker": "remnant", "text": "LOKASI TERKONFIRMASI: PERPUSTAKAAN ARSIP KOTA. TULISAN TANGAN TERDETEKSI DI SELURUH GEDUNG.", "next": "f", "actions": ["sfx:scan"]},
+      {"id": "f", "speaker": "zentra", "text": "Enam pintu bernomor. Cuma pintu I yang nggak dikunci.", "next": "g"},
+      {"id": "g", "speaker": "narrator", "text": "Dari balik rak terdengar kertas berdesir pelan, seperti ada yang membalik halaman tanpa tangan.", "actions": ["note:perpustakaan", "sfx:journal"]}
+    ]},
+
+    { "id": "s2_patung", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Patung beruang cokelat setinggi dua meter. Retakannya dijahit benang merah. Satu matanya copot.", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "Di alasnya terukir slogan yang dulu ada di mana-mana: \"Lupakan yang menyakitkan.\"", "next": "c"},
+      {"id": "c", "speaker": "zentra", "text": "Brown Teddy. Kenapa patungnya ada di perpustakaan?"}
+    ]},
+
+    { "id": "s2_pintu_masuk", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Pintu masuk terkunci dari luar. Akar hitam menutupinya rapat dan berdenyut pelan saat disentuh.", "next": "b"},
+      {"id": "b", "speaker": "zentra", "text": "Nggak ada jalan balik. Cuma bisa maju."}
+    ]},
+
+    { "id": "s2_buku_terbuka", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Buku tebal terbuka di halaman yang sama. Semua kalimatnya memudar seperti dihapus, kecuali tiga kata:", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "\"Kenang. Sesal. Rindu.\""}
+    ]},
+
+    { "id": "s2_r1_catatan", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Catatan pustakawan di meja depan, tinta biru: \"Laci katalog hanya terbuka bila dibuka dari arsip TERTUA.\"", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "\"Sejarah Kota: 1976. Kesehatan Jiwa: 1998. Teknologi Saraf: 2015. Proyek EXIT: 2021.\"", "actions": ["note:katalog", "sfx:journal"]}
+    ]},
+
+    { "id": "s2_r1_jendela", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Kilat menyambar. Sesaat terlihat sosok kertas menempel di dinding seberang, tanpa wajah. Lalu gelap lagi.", "next": "b", "actions": ["sfx:blip"]},
+      {"id": "b", "speaker": "zentra", "text": "...Tadi itu apa?"}
+    ]},
+
+    { "id": "s2_r1_laci", "start": "s0", "nodes": [
+      {"id": "s0", "speaker": "narrator", "text": "Empat laci katalog berlabel. Gemboknya kecil dan berkarat. Buka laci yang mana dulu?", "choices": [{"text": "Teknologi Saraf", "next": "salah"}, {"text": "Proyek EXIT", "next": "salah"}, {"text": "Sejarah Kota", "next": "ok0"}, {"text": "Kesehatan Jiwa", "next": "salah"}]},
+      {"id": "ok0", "speaker": "narrator", "text": "Klak. Laci SEJARAH KOTA terbuka. Isinya kartu-kartu tua bertanggal 1976.", "next": "s1", "actions": ["sfx:select"]},
+      {"id": "s1", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Teknologi Saraf", "next": "salah"}, {"text": "Proyek EXIT", "next": "salah"}, {"text": "Kesehatan Jiwa", "next": "ok1"}]},
+      {"id": "ok1", "speaker": "narrator", "text": "Klak. Laci KESEHATAN JIWA terbuka. Kartu paling atas: \"terapi duka\".", "next": "s2", "actions": ["sfx:select"]},
+      {"id": "s2", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Teknologi Saraf", "next": "ok2"}, {"text": "Proyek EXIT", "next": "salah"}]},
+      {"id": "ok2", "speaker": "narrator", "text": "Klak. Laci TEKNOLOGI SARAF terbuka. Kartunya penuh coretan rumus.", "next": "akhir", "actions": ["sfx:select"]},
+      {"id": "akhir", "speaker": "narrator", "text": "Laci terakhir, PROYEK EXIT, terbuka sendiri tanpa disentuh.", "next": "hadiah", "actions": ["sfx:select"]},
+      {"id": "hadiah", "speaker": "narrator", "text": "Di dalamnya ada kartu katalog bertulisan tangan: \"PROYEK EXIT. Penanggung jawab: Dr. Z. Arsana & K.\"", "next": "kunci"},
+      {"id": "kunci", "speaker": "narrator", "text": "Di bawah kartu itu terselip sebuah kunci perunggu.", "next": "z", "actions": ["flag:key_perunggu", "sfx:confirm", "toast:Kunci Perunggu didapat.", "objective:Buka pintu II (Ruang Koran) dengan Kunci Perunggu.", "checkpoint"]},
+      {"id": "z", "speaker": "zentra", "text": "Arsana... Nama itu kok rasanya dekat sekali."},
+      {"id": "salah", "speaker": "narrator", "text": "Laci itu macet. Semua laci yang tadi terbuka menutup lagi dengan bunyi klak yang serempak.", "next": "salah2", "actions": ["sfx:blip"]},
+      {"id": "salah2", "speaker": "zentra", "text": "Urutannya salah. Mungkin ada catatan di sekitar sini."}
+    ]},
+
+    { "id": "s2_r2_koran1", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Depok Pos, 12 Oktober 2021: \"Brown Teddy, Aplikasi Penyembuh Duka Nomor 1.\" Fotonya beruang cokelat tersenyum."}
+    ]},
+
+    { "id": "s2_r2_koran2", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Depok Pos, 3 Maret 2022: \"Gempa Misterius Guncang Depok. Pusatnya Tak Terdeteksi.\""}
+    ]},
+
+    { "id": "s2_r2_koran3", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Depok Pos, 9 Agustus 2023: \"Warga Depok Tertidur Massal. Penyebab Belum Diketahui.\""}
+    ]},
+
+    { "id": "s2_r2_koran4", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Koran keempat kosong, tanpa tanggal. Di tengah halamannya hanya ada tulisan tangan:", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "\"Kami yang mulai. - Z & K\"", "next": "c"},
+      {"id": "c", "speaker": "zentra", "text": "Z... dan K."}
+    ]},
+
+    { "id": "s2_r2_rak", "start": "s0", "nodes": [
+      {"id": "s0", "speaker": "narrator", "text": "Rak arsip bertuliskan \"SUSUN SESUAI TANGGAL\". Koran mana yang diletakkan pertama?", "choices": [{"text": "Gempa misterius", "next": "salah"}, {"text": "Koran kosong", "next": "salah"}, {"text": "Brown Teddy nomor 1", "next": "ok0"}, {"text": "Tertidur massal", "next": "salah"}]},
+      {"id": "ok0", "speaker": "narrator", "text": "Koran Brown Teddy masuk ke slot pertama. Oktober 2021.", "next": "s1", "actions": ["sfx:select"]},
+      {"id": "s1", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Gempa misterius", "next": "ok1"}, {"text": "Koran kosong", "next": "salah"}, {"text": "Tertidur massal", "next": "salah"}]},
+      {"id": "ok1", "speaker": "narrator", "text": "Koran gempa menyusul. Maret 2022.", "next": "s2", "actions": ["sfx:select"]},
+      {"id": "s2", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Koran kosong", "next": "salah"}, {"text": "Tertidur massal", "next": "ok2"}]},
+      {"id": "ok2", "speaker": "narrator", "text": "Koran tidur massal. Agustus 2023. Rak bergetar pelan.", "next": "akhir", "actions": ["sfx:select"]},
+      {"id": "akhir", "speaker": "narrator", "text": "Koran kosong masuk paling akhir. Tidak ada tanggal, hanya pengakuan.", "next": "hadiah", "actions": ["sfx:select"]},
+      {"id": "hadiah", "speaker": "narrator", "text": "Klik. Rak bergeser sedikit. Di celahnya tergantung kunci perak.", "next": "z", "actions": ["flag:key_perak", "note:koran", "sfx:confirm", "toast:Kunci Perak didapat.", "objective:Buka pintu III (Ruang Rekaman) dengan Kunci Perak.", "checkpoint"]},
+      {"id": "z", "speaker": "zentra", "text": "Brown Teddy, gempa, lalu semua orang tidur. Dan \"kami\" yang mulai."},
+      {"id": "salah", "speaker": "narrator", "text": "Koran-koran itu berhamburan dari rak. Sesuatu di balik dinding tertawa pelan, seperti kertas yang diremas.", "next": "salah2", "actions": ["sfx:blip"]},
+      {"id": "salah2", "speaker": "zentra", "text": "Salah urutan. Coba baca tanggal di tiap koran dulu."}
+    ]},
+
+    { "id": "s2_r3_label", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Lima kaset buku harian suara. Labelnya ditulis tangan: \"Milik K.\"", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "Hijau: 14-02-2021. Merah: 30-06-2021. Biru: 05-04-2022. Kuning: 17-11-2022.", "next": "c"},
+      {"id": "c", "speaker": "narrator", "text": "Kaset kelima berwarna hitam. Tanpa tanggal. Hanya tertulis: \"untuk Zen\".", "actions": ["note:kaset", "sfx:journal"]}
+    ]},
+
+    { "id": "s2_r3_kaset", "start": "s0", "nodes": [
+      {"id": "s0", "speaker": "narrator", "text": "Pemutar kaset tua. Lima kaset berjajar di sebelahnya. Putar yang mana dulu?", "choices": [{"text": "Kaset biru", "next": "salah"}, {"text": "Kaset hitam", "next": "salah"}, {"text": "Kaset hijau", "next": "ok0"}, {"text": "Kaset kuning", "next": "salah"}, {"text": "Kaset merah", "next": "salah"}]},
+      {"id": "ok0", "speaker": "kruk", "text": "Hari pertama Proyek EXIT. Zen bilang kita bakal menyembuhkan dunia. Aku percaya.", "next": "s1", "actions": ["sfx:select"]},
+      {"id": "s1", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Kaset biru", "next": "salah"}, {"text": "Kaset hitam", "next": "salah"}, {"text": "Kaset kuning", "next": "salah"}, {"text": "Kaset merah", "next": "ok1"}]},
+      {"id": "ok1", "speaker": "kruk", "text": "Pasien pertama tersenyum lagi setelah 6 tahun. Ini nyata.", "next": "s2", "actions": ["sfx:select"]},
+      {"id": "s2", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Kaset biru", "next": "ok2"}, {"text": "Kaset hitam", "next": "salah"}, {"text": "Kaset kuning", "next": "salah"}]},
+      {"id": "ok2", "speaker": "kruk", "text": "Zen menemukan sesuatu di bawah Depok. Matanya sudah lain.", "next": "s3", "actions": ["sfx:select"]},
+      {"id": "s3", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Kaset hitam", "next": "salah"}, {"text": "Kaset kuning", "next": "ok3"}]},
+      {"id": "ok3", "speaker": "kruk", "text": "Aku bilang ke Zen: rasa sakit itu bukan penyakit. Itu bukti kita pernah sayang. Dia tidak mau dengar.", "next": "akhir", "actions": ["sfx:select"]},
+      {"id": "akhir", "speaker": "kruk", "text": "Kalau suatu hari kamu dengar ini, Zen... kotak di ruang kerjamu. Catatan risetmu sendiri tahu caranya. Kamu harus ingat.", "next": "hadiah", "actions": ["sfx:select"]},
+      {"id": "hadiah", "speaker": "narrator", "text": "Pita berhenti. Di dalam wadah kaset hitam ada kunci kuningan kecil.", "next": "z", "actions": ["flag:key_kuningan", "sfx:confirm", "toast:Kunci Kuningan didapat.", "objective:Buka pintu IV (Arsip Bawah) dengan Kunci Kuningan.", "checkpoint"]},
+      {"id": "z", "speaker": "zentra", "text": "Zen. Dia memanggil seseorang \"Zen\" seolah orang itu ada di sini."},
+      {"id": "salah", "speaker": "narrator", "text": "Pita kaset kusut dan berderit. Suaranya melambat, lalu berubah jadi senandung nina bobo.", "next": "salah2", "actions": ["sfx:blip"]},
+      {"id": "salah2", "speaker": "zentra", "text": "Bukan yang itu. Tanggal di labelnya pasti ada artinya."}
+    ]},
+
+    { "id": "s2_r4_coretan", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Coretan di dinding dekat generator, tulisannya miring dan tergesa:", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "\"Sekring: warna darah dulu, lalu warna api lilin, terakhir warna langit malam.\""}
+    ]},
+
+    { "id": "s2_r4_generator", "start": "s0", "nodes": [
+      {"id": "s0", "speaker": "narrator", "text": "Kotak sekring generator. Tiga sekring tergeletak di lantai: biru, merah, kuning. Pasang yang mana dulu?", "choices": [{"text": "Sekring biru", "next": "salah"}, {"text": "Sekring merah", "next": "ok0"}, {"text": "Sekring kuning", "next": "salah"}]},
+      {"id": "ok0", "speaker": "narrator", "text": "Sekring merah terpasang. Generator terbatuk.", "next": "s1", "actions": ["sfx:select"]},
+      {"id": "s1", "speaker": "narrator", "text": "Lalu yang mana?", "choices": [{"text": "Sekring biru", "next": "salah"}, {"text": "Sekring kuning", "next": "ok1"}]},
+      {"id": "ok1", "speaker": "narrator", "text": "Sekring kuning terpasang. Jarum meteran bergerak.", "next": "akhir", "actions": ["sfx:select"]},
+      {"id": "akhir", "speaker": "narrator", "text": "Sekring biru terpasang. Generator meraung hidup dan lampu-lampu menyala.", "next": "hadiah", "actions": ["sfx:select"]},
+      {"id": "hadiah", "speaker": "narrator", "text": "Tumpukan buku raksasa di pojok runtuh, seperti makhluk yang kehilangan tenaga.", "next": "map", "actions": ["sfx:scan"]},
+      {"id": "map", "speaker": "narrator", "text": "Di balik panel generator ada map \"Protokol Darurat\" dan sebuah kunci besi.", "next": "z", "actions": ["flag:key_besi", "note:protokol", "sfx:confirm", "toast:Kunci Besi didapat.", "objective:Buka pintu V (Ruang Kerja) dengan Kunci Besi.", "checkpoint"]},
+      {"id": "z", "speaker": "zentra", "text": "Dua tulisan tangan di satu map. Seperti dua orang yang berdebat."},
+      {"id": "salah", "speaker": "narrator", "text": "Percikan api. Lampu padam total. Di kegelapan, tumpukan buku di pojok bergeser sendiri.", "next": "salah2", "actions": ["sfx:blip"]},
+      {"id": "salah2", "speaker": "zentra", "text": "Bukan urutan itu. Coretan di dinding tadi bilang apa?"}
+    ]},
+
+    { "id": "s2_r4_protokol", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "\"Boneka buta dalam gelap total dan bergerak ke arah suara.\" Di pinggirnya, tulisan lain: \"Mereka dulu tetangga kita, Zen.\"", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "\"Penghapus membeku di bawah cahaya terang.\"", "next": "c"},
+      {"id": "c", "speaker": "narrator", "text": "\"Inti Exitium terbuka setiap kali ia bernyanyi. Tembak saat itu.\"", "next": "d"},
+      {"id": "d", "speaker": "narrator", "text": "Catatan pinggir: \"Atau bicara dengannya. Ia belajar dari kita. Mungkin ia juga bisa belajar berhenti.\"", "next": "e"},
+      {"id": "e", "speaker": "narrator", "text": "Catatan terakhir, tulisannya makin berantakan: \"Kalau aku lupa semua ini, kuharap aku cukup bodoh untuk bertanya lagi.\""}
+    ]},
+
+    { "id": "s2_r5_kartu_nama", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Meja kerja penuh kertas. Di sudutnya ada kartu nama: \"Dr. Zentra Arsana. Proyek EXIT.\"", "next": "b"},
+      {"id": "b", "speaker": "zentra", "text": "Zentra... Arsana? Kenapa namaku ada di sini?"}
+    ]},
+
+    { "id": "s2_r5_jas", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Jas lab tergantung di dinding. Ukurannya pas sekali di bahu Zentra. Di sakunya ada bekas noda kopi hitam."}
+    ]},
+
+    { "id": "s2_r5_papan", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Papan tulis penuh rumus. Di sudut tertulis: \"EXIT = jalan keluar dari rasa sakit.\"", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "Seseorang mencoretnya dengan kapur merah dan menulis di bawahnya: \"Jangan sampai jadi kehancuran. - K\""}
+    ]},
+
+    { "id": "s2_r5_foto", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Foto dua pria tertawa di laboratorium. Wajah yang satu dicoret. Wajah yang lain... terasa seperti bercermin."}
+    ]},
+
+    { "id": "s2_r5_riset", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Catatan riset di pojok ruangan. Tulisan tangannya sama persis dengan tulisan Zentra di jurnal.", "next": "b"},
+      {"id": "b", "speaker": "narrator", "text": "\"KOTAK KUNCI. Tiga lambang: daun, akar, bunga. Tanda merahnya selalu mulai di ATAS. Tiap sentuhan memutar searah jarum jam.\"", "next": "c"},
+      {"id": "c", "speaker": "narrator", "text": "\"Daun (kiri): sentuh 1 kali. Akar (tengah): 3 kali. Bunga (kanan): 3 kali. Jangan pernah simpan ini secara digital.\"", "next": "d", "actions": ["note:riset_kotak", "sfx:journal"]},
+      {"id": "d", "speaker": "zentra", "text": "Kotak kunci... yang di meja kecil itu?"}
+    ]},
+
+    { "id": "s2_r5_brankas", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Klik. Ketiga lambang menyala sesaat, lalu tutup kotak terbuka pelan.", "next": "b", "actions": ["sfx:confirm"]},
+      {"id": "b", "speaker": "narrator", "text": "Di dalamnya ada liontin perak berbentuk akar, dan kartu akses bertuliskan \"LIFT AKAR\".", "next": "c", "actions": ["amulet:sesal", "flag:key_akar", "toast:Kartu akses Lift Akar didapat."]},
+      {"id": "c", "speaker": "narrator", "text": "Begitu jari Zentra menyentuh liontin itu, warna di ruangan luruh menjadi hitam-putih.", "next": "d", "actions": ["sfx:scan"]},
+      {"id": "d", "speaker": "narrator", "text": "Laboratorium yang terang. Dua orang tertawa di depan monitor bergambar beruang cokelat.", "next": "e"},
+      {"id": "e", "speaker": "kruk", "text": "Beruang cokelat. Teman tidur. Biar orang nggak takut pakai aplikasinya, Zen.", "next": "f"},
+      {"id": "f", "speaker": "narrator", "text": "Tengah malam. Zentra sendirian menyambungkan kabel ke batang logam raksasa di bawah tanah. Kruk berdiri di pintu.", "next": "g"},
+      {"id": "g", "speaker": "kruk", "text": "Kalau kamu lakukan ini, aku nggak bisa ikut.", "next": "h"},
+      {"id": "h", "speaker": "exitium", "text": "AKU SANG EXITIUM. AKU AKAN MENYELESAIKAN APA YANG KALIAN MULAI.", "next": "i", "actions": ["sfx:scan"]},
+      {"id": "i", "speaker": "narrator", "text": "Kepompong pertama tumbuh. Kruk merebut liontin emas dan berlari ke arah inti mesin.", "next": "j"},
+      {"id": "j", "speaker": "kruk", "text": "Aku tahan dia. Kamu sembunyikan sisanya!", "next": "k"},
+      {"id": "k", "speaker": "narrator", "text": "Ingatan terputus. Lalu: Zentra memakai topeng gas, merekam pesan di depan kamera... dan membuka topengnya.", "next": "l"},
+      {"id": "l", "speaker": "narrator", "text": "Wajah di balik topeng itu adalah wajahnya sendiri.", "next": "m"},
+      {"id": "m", "speaker": "zentra", "text": "Pria di TV itu aku. Exitium... aku yang membuatnya. Dan Kruk mati karena aku.", "next": "n"},
+      {"id": "n", "speaker": "narrator", "text": "Warna kembali. Kartu akses di tangan Zentra terasa jauh lebih berat dari seharusnya.", "actions": ["note:ingatan", "objective:Buka pintu VI (Lift Akar) dengan kartu akses.", "checkpoint"]}
+    ]},
+
+    { "id": "s2_r6_akar", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Akar itu hangat saat disentuh. Di dalamnya ada sesuatu yang berdetak... dan bersenandung pelan."}
+    ]},
+
+    { "id": "s2_r6_lift", "start": "a", "nodes": [
+      {"id": "a", "speaker": "narrator", "text": "Lift barang tua berderit. Kerangkanya dililit akar yang berdenyut pelan, seperti urat.", "next": "b"},
+      {"id": "b", "speaker": "zentra", "text": "Jantung Kalpataru ada di bawah sana.", "next": "c"},
+      {"id": "c", "speaker": "narrator", "text": "Kartu akses masuk ke celah panel. Lampu merah berubah hijau. Lift turun... jauh, jauh sekali.", "next": "d", "actions": ["sfx:scan"]},
+      {"id": "d", "speaker": "narrator", "text": "Dari celah dinding, kertas-kertas tanpa wajah merayap mengejar. Zentra menahan napas sampai lift berhenti.", "next": "e"},
+      {"id": "e", "speaker": "narrator", "text": "Di depan, pintu akar raksasa berdenyut seperti jantung. Dari baliknya terdengar senandung nina bobo.", "next": "f"},
+      {"id": "f", "speaker": "remnant", "text": "AMULET 2/3. YANG TERAKHIR ADA DI DALAM DIRINYA.", "actions": ["flag:stage2_done", "objective:Hadapi Sang Exitium di Jantung Kalpataru. (Stage 3)"]}
     ]}
   ]
 }

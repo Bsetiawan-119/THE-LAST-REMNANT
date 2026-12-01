@@ -1,4 +1,3 @@
-
 package com.kelompok7.lastremnant.screens;
 
 import com.badlogic.gdx.Gdx;
@@ -38,6 +37,7 @@ import com.kelompok7.lastremnant.dialogue.DialogueAction;
 import com.kelompok7.lastremnant.dialogue.DialogueActionHandler;
 import com.kelompok7.lastremnant.dialogue.DialogueRepository;
 import com.kelompok7.lastremnant.dialogue.DialogueSession;
+import com.kelompok7.lastremnant.entity.CharacterSprites;
 import com.kelompok7.lastremnant.entity.Direction;
 import com.kelompok7.lastremnant.entity.Entity;
 import com.kelompok7.lastremnant.entity.Interactable;
@@ -52,18 +52,21 @@ import com.kelompok7.lastremnant.memory.JournalEntry;
 import com.kelompok7.lastremnant.memory.MemoryDatabase;
 import com.kelompok7.lastremnant.memory.MemoryDevice;
 import com.kelompok7.lastremnant.memory.MemoryEcho;
+import com.kelompok7.lastremnant.puzzle.PuzzleBox;
 import com.kelompok7.lastremnant.save.CheckpointFacade;
 import com.kelompok7.lastremnant.save.SaveData;
 import com.kelompok7.lastremnant.state.DialogueState;
 import com.kelompok7.lastremnant.state.ExplorationState;
 import com.kelompok7.lastremnant.state.GameStateManager;
 import com.kelompok7.lastremnant.state.JournalState;
+import com.kelompok7.lastremnant.state.PuzzleState;
 import com.kelompok7.lastremnant.story.CharacterDatabase;
 import com.kelompok7.lastremnant.story.CharacterInfo;
 import com.kelompok7.lastremnant.story.StoryManager;
 import com.kelompok7.lastremnant.ui.DialogueUI;
 import com.kelompok7.lastremnant.ui.Hud;
 import com.kelompok7.lastremnant.ui.JournalUI;
+import com.kelompok7.lastremnant.ui.PuzzleUI;
 import com.kelompok7.lastremnant.ui.UiStyles;
 import com.kelompok7.lastremnant.util.Constants;
 import com.kelompok7.lastremnant.world.Barrier;
@@ -72,24 +75,19 @@ import com.kelompok7.lastremnant.world.InspectPoint;
 import com.kelompok7.lastremnant.world.Warp;
 import com.kelompok7.lastremnant.world.World;
 
-
 public class GameScreen extends ScreenAdapter implements InteractionContext, DialogueActionHandler,
         WeaponSystemListener, InventoryListener, Health.Listener {
-
-    /** Ganti peta awal tanpa ubah kode: ./gradlew lwjgl3:run "-Pmap=maps/kota_kepompong.tmx"  [W3 Iqbal] */
     public static final String MAP_PROPERTY = "lastremnant.map";
 
     private final LastRemnantGame game;
     private final GameAssets assets;
     private final SpriteBatch batch;
 
-    // --- kamera & viewport ---
     private final OrthographicCamera camera = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(Constants.WORLD_WIDTH, Constants.WORLD_HEIGHT, camera);
     private final Vector2 cameraPos = new Vector2();
     private final Stage uiStage;
 
-    // --- modul tim ---
     private final World world;
     private final CollisionSystem collision;
     private final Player player;
@@ -101,20 +99,19 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     private final MemoryDatabase memories;
     private final Journal journal;
     private final MemoryDevice device;
-    private final String mapPath;                                   // [W3 Iqbal]
-    private final WeaponSystem weapons;                             // [W3 Iqbal]
+    private final String mapPath;
+    private final WeaponSystem weapons;
     private final CheckpointFacade checkpoint;
     private final SaveData restoreData;
     private boolean combatHintShown;
 
-    // --- UI ---
     private final UiStyles styles;
     private final Hud hud;
     private final DialogueUI dialogueUI;
     private final JournalUI journalUI;
+    private final PuzzleUI puzzleUI;
     private final Image curtain;
 
-    // --- isi dunia ---
     private final Array<Entity> entities = new Array<>();
     private final Array<Interactable> interactables = new Array<>();
     private final Array<Interactable> candidates = new Array<>();
@@ -125,16 +122,18 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     private float time;
     private boolean leaving;
 
+    private final Array<Vector2> waveSpawns = new Array<>();
+    private final Array<Enemy> wave = new Array<>();
+    private String pendingStage;
+
     public GameScreen(LastRemnantGame game) {
         this(game, System.getProperty(MAP_PROPERTY, Constants.TEST_MAP));
     }
 
-    /** [W3 Iqbal] Dipakai alur BANGUN (Setiawan) untuk masuk ke Stage 1: Constants.STAGE1_MAP. */
     public GameScreen(LastRemnantGame game, String mapPath) {
         this(game, mapPath, new Journal(), null);
     }
 
-    // Buat layar dari data simpanan (lanjutkan, respawn, atau stage berikutnya).
     public GameScreen(LastRemnantGame game, SaveData data) {
         this(game, data.mapPath, new Journal(), data);
     }
@@ -148,12 +147,10 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         this.assets = game.getAssets();
         this.batch = game.getBatch();
 
-        // data naskah & memori (JSON di assets/data)
         characters = CharacterDatabase.fromJson(assets.readData("characters.json"));
         dialogues = DialogueRepository.fromJson(assets.readData("dialogues.json"));
         memories = MemoryDatabase.fromJson(assets.readData("memories.json"));
 
-        // dunia & entity
         world = new World(mapPath, batch);
         collision = new CollisionSystem(world.getSolids(), world.getBounds());
         World.Spawn ps = world.findSpawn("player");
@@ -161,15 +158,13 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         player.setSprites(assets.characterSprites("zentra"));
         player.setFacing(ps != null ? Direction.parse(ps.prop("facing"), Direction.RIGHT) : Direction.RIGHT);
         entities.add(player);
-        weapons = new WeaponSystem(collision, assets::region);      // [W3 Iqbal]
+        weapons = new WeaponSystem(collision, assets::region);
         weapons.spawnFromWorld(world);
 
-        // Pulihkan progres sebelum entity peta dibuat.
         checkpoint = new CheckpointFacade(game.getSaveStore(), story, device, journal, player, weapons);
         checkpoint.restore(restoreData);
         spawnEntities();
 
-        // UI
         uiStage = new Stage(new FitViewport(Constants.UI_WIDTH, Constants.UI_HEIGHT), batch);
         styles = new UiStyles(assets);
         Image vignette = new Image(styles.vignette);
@@ -179,21 +174,21 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         hud = new Hud(uiStage, styles, device, journal);
         dialogueUI = new DialogueUI(uiStage, styles, assets, characters);
         journalUI = new JournalUI(uiStage, styles, assets, journal, device);
+        puzzleUI = new PuzzleUI(uiStage, styles, assets);
         curtain = styles.fadeCurtain();
         uiStage.addActor(curtain);
         indicator = assets.region("indicator");
 
-        // Observer: HUD mendengarkan cerita & jurnal
         story.addListener(hud);
         journal.addListener(hud);
-        // [W3 Iqbal] sementara GameScreen yang mendengarkan combat (suara + toast).
-        // Setiawan: HUD darah/peluru/senjata cukup implements InventoryListener juga.
+
+        hud.onObjectiveChanged(story.getObjective());
+
         weapons.addListener(this);
         player.getInventory().addListener(this);
         player.getHealth().addListener(this);
     }
 
-    /** Buat NPC & benda memori dari layer "entities" di peta. */
     private void spawnEntities() {
         for (World.Spawn s : world.getSpawns()) {
             switch (s.kind) {
@@ -214,7 +209,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     interactables.add(obj);
                     break;
                 }
-                // ---------------------------------------------------- [W3 Iqbal]
+
                 case "enemy": {
                     if ("boneka".equals(s.prop("enemyId"))) {
                         Enemy enemy = new Enemy(s.x, s.y, player, collision, assets.characterSprites("boneka"));
@@ -232,7 +227,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     break;
                 }
                 case "warp": {
-                    Warp w = Warp.fromSpawn(s, world::findSpawnByName);
+                    Warp w = Warp.fromSpawn(s, world::findSpawnByName, story);
                     entities.add(w);
                     interactables.add(w);
                     break;
@@ -261,8 +256,23 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     rooms.add(s.bounds(new Rectangle()));
                     break;
                 }
+
+                case "puzzle": {
+                    String closed = s.prop("sprite");
+                    String opened = s.prop("openSprite");
+                    PuzzleBox box = PuzzleBox.fromSpawn(s, story,
+                            closed != null ? assets.region(closed) : null,
+                            opened != null ? assets.region(opened) : null);
+                    entities.add(box);
+                    interactables.add(box);
+                    break;
+                }
+                case "spawn": {
+                    waveSpawns.add(new Vector2(s.x, s.y));
+                    break;
+                }
                 default:
-                    break;   // "player"/"weapon" sudah ditangani; hiding/checkpoint/exit = penanda modul lain
+                    break;
             }
         }
     }
@@ -272,19 +282,17 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         return story.hasFlag(flag);
     }
 
-    // ================================================================== Screen
-
     @Override
     public void show() {
         InputMultiplexer mux = new InputMultiplexer();
-        mux.addProcessor(uiStage);                       // klik mouse pada pilihan dialog
-        mux.addProcessor(new InputAdapter() {            // tombol khusus state (jurnal, dialog)
+        mux.addProcessor(uiStage);
+        mux.addProcessor(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
                 return !leaving && stateManager.keyDown(keycode);
             }
         });
-        mux.addProcessor(inputHandler);                  // tombol gerak & interaksi (Command)
+        mux.addProcessor(inputHandler);
         Gdx.input.setInputProcessor(mux);
 
         snapCamera();
@@ -297,12 +305,14 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             hud.showLocation("DEPOK SELATAN", world.getDisplayName() + "  -  16.40");
             startDialogue("intro", null);
         } else {
-            // [W3 Iqbal] Stage 1 dibuka langsung (uji peta). Alur BANGUN yang lengkap milik Setiawan/Carlos.
             device.activate();
-            hud.showLocation("STAGE 1", world.getDisplayName());
-            story.setObjective("Ambil pistol di pos ronda, lalu cari rumah No. 17.");
+            hud.showLocation(world.getProperty("stageTitle", "STAGE " + world.getProperty("stage", "1")),
+                    world.getDisplayName());
+            story.setObjective(world.getProperty("objective", "Ambil pistol di pos ronda, lalu cari rumah No. 17."));
+            String intro = world.getProperty("introDialogue", null);
+            if (intro != null) startDialogue(intro, null);
         }
-        // Game baru langsung disimpan sebagai checkpoint.
+
         if (restoreData == null) checkpoint.autoSaveStageStart(mapPath);
     }
 
@@ -316,24 +326,23 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
         ScreenUtils.clear(0.06f, 0.05f, 0.09f, 1f);
         viewport.apply();
-        // kamera dibulatkan ke pixel agar tile tidak "bergetar"
+
         camera.position.set(Math.round(cameraPos.x), Math.round(cameraPos.y), 0f);
         camera.update();
 
-        batch.setColor(1f, 1f, 1f, 1f);   // reset warna sisa Scene2D (tirai fade) agar dunia tidak transparan
+        batch.setColor(1f, 1f, 1f, 1f);
         world.renderBelow(camera);
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        weapons.renderFloor(batch);        // [W3 Iqbal] senjata di lantai selalu di bawah kaki
+        weapons.renderFloor(batch);
         entities.sort((a, b) -> Float.compare(b.getDepth(), a.getDepth()));
         for (Entity e : entities) {
-            e.render(batch);               // polimorfisme: Player, NPC, MemoryObject, Barrier, TargetDummy
+            e.render(batch);
         }
-        weapons.renderEffects(batch);      // [W3 Iqbal] peluru & sabetan
+        weapons.renderEffects(batch);
         batch.end();
         world.renderAbove(camera);
 
-        // penanda interaksi digambar paling atas supaya tidak tertutup pohon
         if (focus != null) {
             batch.begin();
             Vector2 p = focus.getIndicatorPosition(tmpVec);
@@ -367,34 +376,30 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     public void dispose() {
         story.removeListener(hud);
         journal.removeListener(hud);
-        weapons.removeListener(this);                       // [W3 Iqbal]
+        weapons.removeListener(this);
         player.getInventory().removeListener(this);
         player.getHealth().removeListener(this);
         world.dispose();
         uiStage.dispose();
     }
 
-    // ================================================================== dipakai oleh state
-
-    /** Update semua entity (polimorfik) + kamera. */
     public void updateWorld(float delta) {
         if (leaving) return;
         for (Entity e : entities) {
             if (e instanceof Enemy && !inputHandler.isEnabled()) continue;
             e.update(delta);
         }
-        weapons.update(delta, player);   // [W3 Iqbal] ambil/buang senjata, serangan, peluru
+        weapons.update(delta, player);
         updateCamera(delta);
     }
 
-    /** Interactable terdekat yang bersinggungan dengan probe di depan zentra. */
     public Interactable findInteractTarget() {
         Rectangle probe = player.getInteractionProbe();
         Interactable best = null;
         float bestDist = Float.MAX_VALUE;
         candidates.clear();
         candidates.addAll(interactables);
-        for (WeaponPickup wp : weapons.getFloorItems()) candidates.add(wp);   // [W3 Iqbal] senjata di lantai
+        for (WeaponPickup wp : weapons.getFloorItems()) candidates.add(wp);
         for (Interactable it : candidates) {
             if (!it.canInteract()) continue;
             Rectangle b = it.getInteractBounds();
@@ -419,7 +424,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         stateManager.push(new JournalState(this));
     }
 
-    /** Kembali ke menu utama dengan fade. (W4: diganti menu jeda) */
     public void returnToMenu() {
         if (leaving) return;
         leaving = true;
@@ -444,26 +448,21 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         clampCamera();
     }
 
-    // Batasi kamera ke ruangan tempat Zentra berada, atau ke seluruh peta bila di luar.
-    // Di dalam rumah kamera bebas mengikuti Zentra, di luar dibatasi tepi peta.
     private void clampCamera() {
-        if (currentRoom() != null) return;
-        Rectangle b = world.getBounds();
+        Rectangle room = currentRoom();
+        Rectangle b = room != null ? room : world.getBounds();
         float hw = Constants.WORLD_WIDTH / 2f;
         float hh = Constants.WORLD_HEIGHT / 2f;
-        cameraPos.x = b.width <= hw * 2 ? b.width / 2f : MathUtils.clamp(cameraPos.x, hw, b.width - hw);
-        cameraPos.y = b.height <= hh * 2 ? b.height / 2f : MathUtils.clamp(cameraPos.y, hh, b.height - hh);
+        cameraPos.x = b.width <= hw * 2 ? b.x + b.width / 2f : MathUtils.clamp(cameraPos.x, b.x + hw, b.x + b.width - hw);
+        cameraPos.y = b.height <= hh * 2 ? b.y + b.height / 2f : MathUtils.clamp(cameraPos.y, b.y + hh, b.y + b.height - hh);
     }
 
-    // Ruangan interior yang sedang dimasuki Zentra, null bila di luar.
     private Rectangle currentRoom() {
         for (Rectangle r : rooms) {
             if (r.contains(player.getX(), player.getY())) return r;
         }
         return null;
     }
-
-    // ================================================================== InteractionContext
 
     @Override
     public Player getPlayer() {
@@ -495,6 +494,13 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         DialogueSession session = new DialogueSession(dialogue, story, this);
         Runnable next = () -> {
             if (onFinished != null) onFinished.run();
+
+            if (pendingStage != null) {
+                String target = pendingStage;
+                pendingStage = null;
+                goToStage(target);
+                return;
+            }
             if ("sari_photo".equals(dialogue.getId()) && story.hasFlag("bangun_done")) {
                 enterStage1();
             }
@@ -506,7 +512,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         goToStage(Constants.STAGE1_MAP);
     }
 
-    // Pindah ke stage berikutnya dan simpan otomatis.
     public void goToStage(String nextMapPath) {
         if (leaving) return;
         leaving = true;
@@ -521,7 +526,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         ));
     }
 
-    // Simpan manual saat menekan F5.
     public void saveGame() {
         if (leaving || !player.getHealth().isAlive()) return;
         if (checkpoint.manualSave(mapPath)) {
@@ -532,7 +536,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }
     }
 
-    // Zentra mati, kembali ke awal stage ini.
     public void respawn() {
         if (leaving) return;
         leaving = true;
@@ -556,8 +559,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     @Override
     public void onEchoScanned(MemoryEcho echo, JournalEntry entry) {
         assets.play("scan", 0.8f, 1f);
-        // [W2 sementara] progres pindai ditulis langsung di sini.
-        // W3: dipindah ke QuestManager (Insan) yang mengumumkan perubahan lewat Observer.
+
         if (Constants.STAGE1_MAP.equals(mapPath) && "radio".equals(echo.getId())) {
             story.setObjective("Masuk ke ruang rahasia dan nyalakan TV.");
             return;
@@ -571,7 +573,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }
     }
 
-    /** [W3 Iqbal] Pintu rumah: layar gelap sebentar, pemain pindah, kamera langsung ikut. */
     @Override
     public void teleportPlayer(float x, float y, Direction facing) {
         inputHandler.setEnabled(false);
@@ -586,7 +587,60 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }), Actions.fadeOut(0.25f)));
     }
 
-    // ================================================================== combat [W3 Iqbal]
+    @Override
+    public void openPuzzle(PuzzleBox box) {
+        if (leaving) return;
+        stateManager.push(new PuzzleState(this, box));
+    }
+
+    public void onPuzzleSolved(PuzzleBox box) {
+        story.setFlag(box.getSolvedFlag());
+        if (box.getRewardDialogueId() != null) startDialogue(box.getRewardDialogueId(), null);
+    }
+
+    @Override
+    public void onWarpTrigger(String trigger, float x, float y) {
+        if ("wave".equals(trigger)) spawnWave(x, y);
+    }
+
+    private void spawnWave(float px, float py) {
+        if (waveSpawns.size == 0) return;
+        for (Enemy old : wave) {
+            entities.removeValue(old, true);
+            weapons.removeTarget(old);
+        }
+        wave.clear();
+
+        int size = parseInt(world.getProperty("waveSize", null), Constants.WAVE_SIZE);
+        String spriteKey = world.getProperty("waveEnemy", "penghapus");
+        CharacterSprites sprites;
+        try {
+            sprites = assets.characterSprites(spriteKey);
+        } catch (IllegalArgumentException e) {
+            Gdx.app.error("GameScreen", "Sprite gelombang tidak terdaftar: " + spriteKey + ", pakai boneka");
+            sprites = assets.characterSprites("boneka");
+        }
+
+        Array<Vector2> far = new Array<>();
+        Array<Vector2> near = new Array<>();
+        float min2 = Constants.WAVE_MIN_DISTANCE * Constants.WAVE_MIN_DISTANCE;
+        for (Vector2 p : waveSpawns) {
+            (p.dst2(px, py) >= min2 ? far : near).add(p);
+        }
+        far.shuffle();
+        near.shuffle();
+        far.addAll(near);
+        for (int i = 0; i < size; i++) {
+            Vector2 p = far.get(i % far.size);
+            float jitter = i >= far.size ? MathUtils.random(-6f, 6f) : 0f;
+            Enemy e = new Enemy(p.x + jitter, p.y, player, collision, sprites);
+            entities.add(e);
+            weapons.addTarget(e);
+            wave.add(e);
+        }
+        assets.play("rustle", 0.9f, 1f);
+        hud.showToast("Kertas-kertas berdesir... sesuatu bangun di antara rak.");
+    }
 
     @Override
     public void onHealthChanged(Health health) {
@@ -656,8 +710,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }
     }
 
-    // ================================================================== DialogueActionHandler
-
     @Override
     public void onDialogueAction(DialogueAction action) {
         String v = action.getValue();
@@ -691,12 +743,21 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             case "toast":
                 hud.showToast(v);
                 break;
+            case "stage":
+                if (Gdx.files.internal(v).exists()) {
+                    pendingStage = v;
+                } else {
+                    Gdx.app.error("GameScreen", "Peta stage belum ada: " + v);
+                    hud.showToast("(Peta belum dibuat: " + v + ")");
+                }
+                break;
+            case "checkpoint":
+                if (checkpoint.saveCheckpoint(mapPath)) hud.showToast("Checkpoint tersimpan.");
+                break;
             default:
                 Gdx.app.error("GameScreen", "Aksi dialog tidak dikenal: " + action);
         }
     }
-
-    // ================================================================== getter untuk state
 
     public InputHandler getInputHandler() {
         return inputHandler;
@@ -718,6 +779,10 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         return journalUI;
     }
 
+    public PuzzleUI getPuzzleUI() {
+        return puzzleUI;
+    }
+
     public Journal getJournal() {
         return journal;
     }
@@ -726,7 +791,6 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         return assets;
     }
 
-    /** [W3 Iqbal] Untuk CombatState / HUD (Setiawan) dan Enemy (Insan: weapons.addTarget). */
     public WeaponSystem getWeaponSystem() {
         return weapons;
     }

@@ -2,7 +2,6 @@ package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.utils.Array;
 
-/** HP untuk pemain maupun musuh. Nilai nol berarti kalah. */
 public final class Health {
     public interface Listener {
         void onHealthChanged(Health health);

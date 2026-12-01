@@ -1,4 +1,3 @@
-// Modul inti: SEMUA logika game ada di sini (tidak bergantung ke desktop/LWJGL)
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 eclipse.project.name = appName + '-core'
 

@@ -1,8 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test Inventory
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W3
-//  Kriteria: dua slot + pisau tetap, ambil/buang tanpa duplikasi
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import static org.junit.Assert.assertEquals;
@@ -21,8 +16,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class InventoryTest {
-
-    /** Senjata palsu kedua supaya bisa menguji slot penuh. */
     private static class Pipe extends MeleeWeapon {
         Pipe() {
             super("pipe", "Pipa", "weapon_pipe", 2, 0.5f, 16f, 12f);
@@ -111,10 +104,9 @@ public class InventoryTest {
                 return "Pipa berkarat";
             }
         };
-        // id sama -> digabung (MeleeWeapon tidak bisa absorb) -> ditolak
+
         assertEquals(PickupResult.Type.REJECTED, inv.pickup(pipe2).getType());
 
-        // senjata baru jenis lain: tukar dengan yang sedang dipegang (pipa)
         Weapon bat = new MeleeWeapon("bat", "Pemukul", "weapon_bat", 2, 0.4f, 16f, 12f) { };
         PickupResult r = inv.pickup(bat);
         assertEquals(PickupResult.Type.SWAPPED, r.getType());
@@ -201,7 +193,7 @@ public class InventoryTest {
         assertTrue(p.isReloading());
         inv.update(Constants.PISTOL_RELOAD_TIME + 0.05f);
         assertEquals(6, p.getLoaded());
-        // ammo diumumkan saat mulai dan saat selesai isi ulang
+
         assertEquals(2, events.stream().filter("ammo:pistol"::equals).count());
     }
 

@@ -785,7 +785,7 @@ def build_sfx():
 
 # =============================================================================
 # 8. PETA AREA UJI (TMX) - 40 x 26 tile
-#    Peta kota final (W3) dibuat Iqbal di Tiled; file ini hanya area uji W2.
+#    Peta kota final (W3) dibuat di Tiled; file ini hanya area uji W2.
 # =============================================================================
 MW, MH = 40, 26
 

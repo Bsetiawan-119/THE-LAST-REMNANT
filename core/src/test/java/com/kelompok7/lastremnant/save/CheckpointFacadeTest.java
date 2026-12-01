@@ -23,8 +23,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class CheckpointFacadeTest {
-
-    // Penyimpanan palsu di memori supaya test tidak butuh file.
     static final class MemoryStore implements SaveStore {
         final Map<SaveSlot, SaveData> slots = new EnumMap<>(SaveSlot.class);
         boolean failWrites;
@@ -58,7 +56,6 @@ public class CheckpointFacadeTest {
         facade = new CheckpointFacade(store, story, device, journal, player, null);
     }
 
-    // Buat subsistem kosong, seperti layar baru setelah respawn.
     private CheckpointFacade freshScreen() {
         story = new StoryManager();
         journal = new Journal();

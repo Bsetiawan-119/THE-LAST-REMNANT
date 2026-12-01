@@ -1,23 +1,10 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : ExplorationState.java
-//  Bagian  : UI & game flow (state: zentra berjalan bebas di kota)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2
-//  Pattern : STATE (concrete state)
-// =============================================================================
 package com.kelompok7.lastremnant.state;
 
 import com.badlogic.gdx.Input.Keys;
 import com.kelompok7.lastremnant.entity.Interactable;
 import com.kelompok7.lastremnant.screens.GameScreen;
 
-/**
- * Loop inti eksplorasi: input -> gerak -> cari benda/NPC di depan zentra -> interaksi.
- * Interaksi bersifat polimorfik: state ini tidak tahu apakah targetnya NPC atau benda.
- */
 public class ExplorationState implements GameState {
-
     private final GameScreen screen;
 
     public ExplorationState(GameScreen screen) {
@@ -59,7 +46,7 @@ public class ExplorationState implements GameState {
         screen.setFocus(target);
 
         if (screen.getPlayer().consumeInteractRequest() && target != null) {
-            target.interact(screen);   // bisa mendorong DialogueState ke atas tumpukan
+            target.interact(screen);
         }
     }
 
@@ -74,7 +61,7 @@ public class ExplorationState implements GameState {
                 screen.saveGame();
                 return true;
             case Keys.ESCAPE:
-                // sementara: langsung ke menu. W4 diganti PauseState (menu jeda)
+
                 screen.returnToMenu();
                 return true;
             default:

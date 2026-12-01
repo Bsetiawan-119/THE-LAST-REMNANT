@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test DialogueSession & Conditions
-//  PJ : Carlos Ricardo Dwi Saputra  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.dialogue;
 
 import static org.junit.Assert.assertEquals;
@@ -15,7 +11,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class DialogueSessionTest {
-
     private ObjectSet<String> flags;
     private Array<String> fired;
 
@@ -53,7 +48,7 @@ public class DialogueSessionTest {
     public void pilihanDisaringSyarat() {
         session.advance();
         assertTrue(session.isWaitingForChoice());
-        assertEquals(2, session.getVisibleChoices().size);   // 'Rahasia' butuh flag vip
+        assertEquals(2, session.getVisibleChoices().size);
         assertEquals("Soal Teddy", session.getVisibleChoices().get(0).getText());
     }
 
@@ -67,9 +62,9 @@ public class DialogueSessionTest {
     @Test
     public void pilihanYangSudahDitanyaHilangSaatKembaliKeHub() {
         session.advance();
-        assertTrue(session.choose(0));                   // Soal Teddy
+        assertTrue(session.choose(0));
         assertEquals("t", session.getCurrentNode().getId());
-        session.advance();                                // kembali ke hub
+        session.advance();
         assertEquals("hub", session.getCurrentNode().getId());
         assertEquals(1, session.getVisibleChoices().size);
         assertEquals("Dah", session.getVisibleChoices().get(0).getText());
@@ -78,7 +73,7 @@ public class DialogueSessionTest {
     @Test
     public void pilihanTanpaNextMengakhiriDialog() {
         session.advance();
-        session.choose(1);                                // Dah
+        session.choose(1);
         assertTrue(session.isFinished());
         assertNull(session.getCurrentNode());
     }
@@ -117,7 +112,7 @@ public class DialogueSessionTest {
     public void parseAksi() {
         DialogueAction a = DialogueAction.parse("objective:Antar paket: cepat");
         assertEquals("objective", a.getType());
-        assertEquals("Antar paket: cepat", a.getValue());   // titik dua kedua tetap bagian nilai
+        assertEquals("Antar paket: cepat", a.getValue());
         assertEquals("", DialogueAction.parse("end").getValue());
     }
 }

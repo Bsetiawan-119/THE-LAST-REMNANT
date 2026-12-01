@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : Projectile.java
-//  Bagian  : Combat (peluru yang terbang)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  OOP     : INHERITANCE (extends Entity), POLYMORPHISM (update/render seperti entity lain)
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -15,13 +7,7 @@ import com.badlogic.gdx.utils.Array;
 import com.kelompok7.lastremnant.entity.Entity;
 import com.kelompok7.lastremnant.world.CollisionSystem;
 
-/**
- * Peluru lurus ke salah satu dari 4 arah. Hilang saat menabrak tembok,
- * mengenai target, atau melewati jarak maksimum.
- * Hitbox = seluruh peluru (bukan hanya "kaki" seperti karakter).
- */
 public class Projectile extends Entity {
-
     private final Attack attack;
     private final CollisionSystem collision;
     private final TextureRegion sprite;
@@ -47,13 +33,6 @@ public class Projectile extends Entity {
         advance(delta, null);
     }
 
-    /**
-     * Gerakkan peluru dalam langkah kecil (tidak menembus tembok tipis saat lag).
-     * Di tiap langkah target dicek DULU, baru tembok, supaya musuh yang solid
-     * tetap terkena peluru (bukan dianggap tembok).
-     *
-     * @return target yang terkena, atau null
-     */
     public Damageable advance(float delta, Array<Damageable> targets) {
         if (!alive) return null;
         float dx = vx * delta;
@@ -90,7 +69,6 @@ public class Projectile extends Entity {
                 Math.round(hitbox.y + hitbox.height / 2f - sprite.getRegionHeight() / 2f));
     }
 
-    /** Dipanggil WeaponSystem setelah peluru mengenai target. */
     public void kill() {
         alive = false;
     }

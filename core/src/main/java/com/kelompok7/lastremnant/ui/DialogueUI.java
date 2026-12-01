@@ -1,12 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : DialogueUI.java
-//  Bagian  : UI & game flow (kotak dialog: potret, nama, teks mesin ketik, pilihan)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2 = versi awal, wajib ada agar milestone "Prototype playable" 17 Nov bisa dimainkan
-//            W3 = penyempurnaan tampilan + konten NPC lengkap dari Carlos
-//  LibGDX  : Scene2D (Table, Label, Image, ClickListener)
-// =============================================================================
 package com.kelompok7.lastremnant.ui;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -32,18 +23,7 @@ import com.kelompok7.lastremnant.story.CharacterDatabase;
 import com.kelompok7.lastremnant.story.CharacterInfo;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * Menampilkan {@link DialogueSession} milik Carlos. Kelas ini TIDAK tahu isi cerita,
- * hanya cara menampilkannya:
- * <ul>
- *   <li>efek mesin ketik + bunyi "blip" dengan nada khas tiap tokoh,</li>
- *   <li>jeda kecil setelah tanda baca agar ritme bacaan terasa natural,</li>
- *   <li>warna teks berbeda untuk narasi, kilas balik memori, dan suara The Remnant,</li>
- *   <li>pilihan bisa dipilih dengan W/S, angka 1-4, atau klik mouse.</li>
- * </ul>
- */
 public class DialogueUI {
-
     private static final float PANEL_W = 600f;
     private static final float PANEL_H = 100f;
     private static final float PORTRAIT_SCALE = 4f;
@@ -120,12 +100,6 @@ public class DialogueUI {
         nameTag.toFront();
     }
 
-    // ------------------------------------------------------------------ alur
-
-    /**
-     * Buka dialog. {@code onClosed} dipanggil sekali saat sesi selesai
-     * (DialogueState memakainya untuk kembali ke eksplorasi).
-     */
     public void show(DialogueSession session, Runnable onClosed) {
         this.session = session;
         this.onClosed = onClosed;
@@ -141,7 +115,6 @@ public class DialogueUI {
         showCurrentNode();
     }
 
-    /** Tombol konfirmasi: percepat teks -> pilih opsi -> lanjut baris berikutnya. */
     public void confirm() {
         if (!open) return;
         if (isTyping()) {
@@ -168,7 +141,6 @@ public class DialogueUI {
         assets.play("select", 0.5f, 1f);
     }
 
-    /** Pilih langsung dengan tombol angka (index mulai 0). */
     public void chooseIndex(int index) {
         if (!open || isTyping() || !session.isWaitingForChoice()) return;
         if (index < 0 || index >= choiceLabels.size) return;
@@ -185,7 +157,6 @@ public class DialogueUI {
         arrow.getColor().a = MathUtils.sin(time * 6f) > -0.2f ? 1f : 0.25f;
     }
 
-    /** Tutup paksa (mis. pemain kembali ke menu di tengah dialog), tanpa callback. */
     public void forceHide() {
         open = false;
         onClosed = null;
@@ -195,8 +166,6 @@ public class DialogueUI {
     public boolean isOpen() {
         return open;
     }
-
-    // ------------------------------------------------------------------ internal
 
     private void close() {
         open = false;
@@ -213,12 +182,10 @@ public class DialogueUI {
         CharacterInfo who = characters.get(node.getSpeakerId());
         voicePitch = who.getVoicePitch();
 
-        // nama
         boolean hasName = !who.getName().isEmpty();
         nameTag.setVisible(hasName);
         nameLabel.setText(UiStyles.escape(who.getName()));
 
-        // potret (hilang untuk narasi & suara dari masa lalu)
         TextureRegion face = assets.portrait(who.getPortraitKey());
         if (face != null) {
             portrait.setDrawable(new TextureRegionDrawable(face));
@@ -231,7 +198,6 @@ public class DialogueUI {
         }
         panel.invalidate();
 
-        // warna teks sesuai gaya penutur
         switch (who.getStyle()) {
             case ECHO: text.setStyle(st.echo); break;
             case SYSTEM: text.setStyle(st.accent); break;
@@ -290,10 +256,6 @@ public class DialogueUI {
         }
     }
 
-    /**
-     * Sisa teks tetap dimasukkan tapi transparan, supaya pemenggalan baris sudah
-     * final sejak huruf pertama (kata tidak "melompat" ke baris bawah saat diketik).
-     */
     private void applyText() {
         if (revealed >= fullText.length()) {
             text.setText(UiStyles.escape(fullText));

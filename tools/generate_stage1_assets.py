@@ -2,7 +2,6 @@
 # =============================================================================
 #  THE LAST REMNANT - Generator Peta Stage 1 + Aset Senjata (sementara)
 #  Bagian   : Core gameplay & world (peta kota, ruang rahasia) + combat (sprite senjata)
-#  PJ       : Iqbal Aulia Rachman
 #  Minggu   : W3
 #
 #  Cara pakai (dari root repo):
@@ -833,7 +832,7 @@ def build_map(sheet, ts_w, ts_h):
     coll = "".join(lines)
 
     tmx = f'''<?xml version="1.0" encoding="UTF-8"?>
-<!-- Stage 1: Kota Kepompong (dibangkitkan tools/generate_stage1_assets.py, PJ Iqbal). Buka & edit di Tiled. -->
+<!-- Stage 1: Kota Kepompong (dibangkitkan tools/generate_stage1_assets.py). Buka & edit di Tiled. -->
 <map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="{MW}" height="{MH}" tilewidth="{T}" tileheight="{T}" infinite="0" nextlayerid="6" nextobjectid="{nid}">
  <properties>
   <property name="displayName" value="Kota Kepompong"/>

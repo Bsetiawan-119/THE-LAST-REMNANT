@@ -1,14 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : WeaponSystem.java
-//  Bagian  : Combat (penghubung Player, senjata di lantai, peluru, dan target)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-//  Kontrak : dipanggil CombatState / ExplorationState (Setiawan) tiap frame,
-//            target = Damageable (Enemy & Sang Exitium milik Insan)
-//  Pattern : OBSERVER (subject) -> WeaponSystemListener
-//  Test    : core/src/test/.../combat/WeaponSystemTest.java
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -20,19 +9,7 @@ import com.kelompok7.lastremnant.util.Constants;
 import com.kelompok7.lastremnant.world.CollisionSystem;
 import com.kelompok7.lastremnant.world.World;
 
-/**
- * Satu titik integrasi combat:
- * <ol>
- *   <li>proses permintaan ambil/buang senjata dari Player,</li>
- *   <li>ubah {@link Attack} dari Player menjadi sabetan / peluru,</li>
- *   <li>cocokkan serangan dengan target {@link Damageable}.</li>
- * </ol>
- * Senjata di lantai digambar lewat {@link #renderFloor}, peluru & efek lewat
- * {@link #renderEffects}. Semua sprite boleh null (unit test tanpa grafis).
- */
 public class WeaponSystem {
-
-    /** Sumber gambar; di game diisi {@code assets::region}. */
     @FunctionalInterface
     public interface SpriteSource {
         TextureRegion region(String key);
@@ -56,14 +33,6 @@ public class WeaponSystem {
         this.sprites = sprites;
     }
 
-    // ------------------------------------------------------------------ setup
-
-    /**
-     * Buat senjata di lantai dari layer "entities" di peta.
-     * Objek Tiled: {@code kind=weapon}, {@code weaponId=pistol}, opsional {@code ammo}, {@code reserve}.
-     *
-     * @return jumlah senjata yang dibuat
-     */
     public int spawnFromWorld(World world) {
         int n = 0;
         for (World.Spawn s : world.getSpawns()) {
@@ -91,9 +60,6 @@ public class WeaponSystem {
         targets.removeValue(target, true);
     }
 
-    // ------------------------------------------------------------------ per frame
-
-    /** Dipanggil SETELAH player.update() supaya serangan frame ini langsung diproses. */
     public void update(float delta, Player player) {
         if (player != null) {
             handleDrop(player);
@@ -119,7 +85,7 @@ public class WeaponSystem {
             notifyRejected("Pisau tidak bisa dibuang.");
             return;
         }
-        // letakkan sedikit di depan kaki; kalau di depan tembok, di bawah kaki saja
+
         float x = player.getX() + player.getFacing().dx * 10f;
         float y = player.getY() + player.getFacing().dy * 8f;
         tmp.set(x - 4f, y, 8f, 4f);
@@ -141,12 +107,6 @@ public class WeaponSystem {
         pickup(player, p);
     }
 
-    /**
-     * Ambil satu benda tertentu (tombol F memilih yang terdekat; tombol E lewat
-     * Interactable memilih yang ada di depan pemain).
-     *
-     * @return true bila benda masuk inventori
-     */
     public boolean pickup(Player player, WeaponPickup p) {
         if (!floor.contains(p, true)) return false;
         PickupResult r = player.getInventory().pickup(p.getWeapon());
@@ -156,13 +116,12 @@ public class WeaponSystem {
         }
         floor.removeValue(p, true);
         if (r.getDropped() != null) {
-            spawnPickup(r.getDropped(), p.getX(), p.getY());   // tukar tempat dengan yang diambil
+            spawnPickup(r.getDropped(), p.getX(), p.getY());
         }
         for (int i = 0; i < listeners.size; i++) listeners.get(i).onPickedUp(p.getWeapon(), r);
         return true;
     }
 
-    /** Senjata terdekat dalam jangkauan kaki, atau null. */
     public WeaponPickup findPickup(float x, float y) {
         WeaponPickup best = null;
         float bestD = Constants.PICKUP_REACH * Constants.PICKUP_REACH;
@@ -176,7 +135,6 @@ public class WeaponSystem {
         return best;
     }
 
-    /** Teks petunjuk untuk senjata terdekat, mis. "Ambil pistol"; null bila tidak ada. */
     public String getPickupPrompt(Player player) {
         WeaponPickup p = findPickup(player.getX(), player.getY());
         return p == null ? null : p.describeFor(player.getInventory());
@@ -210,14 +168,10 @@ public class WeaponSystem {
         for (int i = 0; i < listeners.size; i++) listeners.get(i).onHit(t, a);
     }
 
-    // ------------------------------------------------------------------ render
-
-    /** Senjata di lantai: digambar SEBELUM karakter (selalu di bawah kaki). */
     public void renderFloor(SpriteBatch batch) {
         for (WeaponPickup p : floor) p.render(batch);
     }
 
-    /** Peluru & sabetan: digambar SETELAH karakter. */
     public void renderEffects(SpriteBatch batch) {
         for (Projectile p : projectiles) p.render(batch);
         TextureRegion px = region("pixel");
@@ -225,7 +179,7 @@ public class WeaponSystem {
         for (Slash s : slashes) {
             float a = s.life / SLASH_TIME;
             batch.setColor(1f, 0.96f, 0.85f, 0.75f * a);
-            // garis busur sederhana: tiga garis tipis yang memudar
+
             Rectangle r = s.area;
             boolean horizontal = s.attack.getDirection().dx != 0;
             for (int k = 0; k < 3; k++) {
@@ -238,8 +192,6 @@ public class WeaponSystem {
         }
         batch.setColor(1f, 1f, 1f, 1f);
     }
-
-    // ------------------------------------------------------------------ getter / observer
 
     public Array<WeaponPickup> getFloorItems() {
         return floor;
@@ -278,7 +230,6 @@ public class WeaponSystem {
         }
     }
 
-    /** Efek sabetan singkat (hanya visual). */
     private static final class Slash {
         final Attack attack;
         final Rectangle area;

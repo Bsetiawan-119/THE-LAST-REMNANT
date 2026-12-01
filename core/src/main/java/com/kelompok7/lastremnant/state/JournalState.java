@@ -1,19 +1,9 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : JournalState.java
-//  Bagian  : UI & game flow (state: jurnal terbuka, dunia berhenti)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2
-//  Pattern : STATE (concrete state)
-// =============================================================================
 package com.kelompok7.lastremnant.state;
 
 import com.badlogic.gdx.Input.Keys;
 import com.kelompok7.lastremnant.screens.GameScreen;
 
-/** Overlay jurnal. Dunia dibekukan (update() kosong) sampai jurnal ditutup. */
 public class JournalState implements GameState {
-
     private final GameScreen screen;
 
     public JournalState(GameScreen screen) {
@@ -27,7 +17,7 @@ public class JournalState implements GameState {
         screen.setFocus(null);
         screen.getHud().setExplorationVisible(false);
         screen.getJournalUI().show();
-        screen.getJournal().markAllRead();    // setelah show(), supaya penanda "baru" sempat tampil
+        screen.getJournal().markAllRead();
         screen.getAssets().play("journal", 0.6f, 1f);
     }
 
@@ -40,7 +30,6 @@ public class JournalState implements GameState {
 
     @Override
     public void update(float delta) {
-        // dunia sengaja tidak di-update: waktu berhenti saat membaca jurnal
     }
 
     @Override

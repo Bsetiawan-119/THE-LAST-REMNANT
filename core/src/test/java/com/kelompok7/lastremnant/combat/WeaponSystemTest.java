@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test WeaponSystem (+ Player + Command)
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W3
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
 import static org.junit.Assert.assertEquals;
@@ -25,7 +21,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class WeaponSystemTest {
-
     private static final float DT = 1f / 60f;
 
     private CollisionSystem collision;
@@ -37,7 +32,7 @@ public class WeaponSystemTest {
     @Before
     public void setUp() {
         Array<Rectangle> solids = new Array<>();
-        solids.add(new Rectangle(300, 0, 16, 400));          // tembok di x = 300
+        solids.add(new Rectangle(300, 0, 16, 400));
         collision = new CollisionSystem(solids, new Rectangle(0, 0, 400, 400));
         player = new Player(100, 100, collision);
         player.setFacing(Direction.RIGHT);
@@ -105,7 +100,7 @@ public class WeaponSystemTest {
         TargetDummy d = new TargetDummy(112, 100, 10, null, null);
         weapons.addTarget(d);
         input.keyDown(Keys.K);
-        frames(60);                     // satu detik ditahan
+        frames(60);
         assertEquals("tekan sekali = satu serangan", 9, d.getHp());
     }
 
@@ -130,7 +125,6 @@ public class WeaponSystemTest {
 
     @Test
     public void peluruMengenaiMusuhYangSolid() {
-        // musuh solid terdaftar di CollisionSystem: peluru harus kena, bukan dianggap tembok
         player.getInventory().pickup(new Pistol());
         TargetDummy d = new TargetDummy(160, 100, 5, null, null);
         collision.addEntity(d);
@@ -153,7 +147,7 @@ public class WeaponSystemTest {
 
     @Test
     public void peluruHilangSetelahJarakMaksimum() {
-        collision = new CollisionSystem(new Array<>(), null);   // tanpa tembok & tanpa batas
+        collision = new CollisionSystem(new Array<>(), null);
         player = new Player(0, 0, collision);
         player.setFacing(Direction.UP);
         weapons = new WeaponSystem(collision, null);
@@ -190,7 +184,7 @@ public class WeaponSystemTest {
 
     @Test
     public void ambilTanpaBendaDitolak() {
-        weapons.spawnPickup(new Pistol(), 200, 200);   // jauh
+        weapons.spawnPickup(new Pistol(), 200, 200);
         press(Keys.F);
         assertEquals(1, weapons.getFloorItems().size);
         assertEquals("[reject]", log.toString());

@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test DialogueRepository (validasi naskah)
-//  PJ : Carlos Ricardo Dwi Saputra  ·  Minggu : W2
-// =============================================================================
 package com.kelompok7.lastremnant.dialogue;
 
 import static org.junit.Assert.assertEquals;
@@ -10,13 +6,12 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class DialogueRepositoryTest {
-
     @Test
     public void memuatDialogSederhana() {
         DialogueRepository repo = DialogueRepository.fromJson(
                 "{ dialogues: [ { id: hi, nodes: [ { id: a, speaker: zentra, text: Halo } ] } ] }");
         assertTrue(repo.has("hi"));
-        assertEquals("a", repo.get("hi").getStartId());   // start default = node pertama
+        assertEquals("a", repo.get("hi").getStartId());
         assertEquals("narrator", DialogueRepository.fromJson(
                 "{ dialogues: [ { id: n, nodes: [ { id: a, text: x } ] } ] }").get("n").getNode("a").getSpeakerId());
     }

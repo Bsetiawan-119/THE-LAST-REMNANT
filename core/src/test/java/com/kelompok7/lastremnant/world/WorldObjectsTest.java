@@ -1,7 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7  ·  Unit test Barrier, Warp, InspectPoint
-//  PJ : Iqbal Aulia Rachman  ·  Minggu : W3
-// =============================================================================
 package com.kelompok7.lastremnant.world;
 
 import static org.junit.Assert.assertEquals;
@@ -25,13 +21,11 @@ import org.junit.Before;
 import org.junit.Test;
 
 public class WorldObjectsTest {
-
     private StoryManager story;
     private Player player;
     private CollisionSystem collision;
     private FakeContext ctx;
 
-    /** InteractionContext palsu: dialog langsung "selesai". */
     private class FakeContext implements InteractionContext {
         String lastDialogue;
 
@@ -63,7 +57,7 @@ public class WorldObjectsTest {
         collision.addEntity(b);
         assertTrue(b.isSolid());
 
-        for (int i = 0; i < 30; i++) {          // jalan ke atas 30 frame
+        for (int i = 0; i < 30; i++) {
             player.move(0, 1);
             player.update(1f / 30f);
             b.update(1f / 30f);
@@ -117,7 +111,6 @@ public class WorldObjectsTest {
         assertEquals(Direction.UP, w.getTargetFacing());
     }
 
-    /** Regresi: GameScreen membuat Warp di DALAM loop spawn; libGDX Array melarang iterator bersarang. */
     @Test
     public void cariSpawnAmanDiDalamLoopSpawn() {
         Array<World.Spawn> spawns = new Array<>();
@@ -157,8 +150,6 @@ public class WorldObjectsTest {
         assertEquals("Periksa", p.getInteractLabel(ctx));
         assertNull(p.getSetFlag());
     }
-
-    // ------------------------------------------------------------------ helper
 
     private static World.Spawn spawn(String kind, String name, float x, float y, float w, float h, String... kv) {
         MapProperties p = new MapProperties();

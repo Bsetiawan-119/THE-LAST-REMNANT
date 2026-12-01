@@ -1,11 +1,3 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : UiStyles.java
-//  Bagian  : UI & game flow (palet warna, font, panel - satu gaya untuk semua layar)
-//  PJ      : Budiman Setiawan
-//  Minggu  : W2
-//  LibGDX  : Scene2D (LabelStyle, NinePatchDrawable)
-// =============================================================================
 package com.kelompok7.lastremnant.ui;
 
 import com.badlogic.gdx.graphics.Color;
@@ -19,13 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.kelompok7.lastremnant.assets.GameAssets;
 
-/**
- * Gaya visual UI dibuat lewat kode (tanpa file skin JSON), supaya semua layar
- * konsisten dan aset final Carlos cukup menimpa panel.png / font.png.
- */
 public final class UiStyles {
-
-    // Palet UI: krem kertas, tinta malam, aksen sian "memori", kuning lampu jalan
     public static final Color CREAM = new Color(0xECDEBEFF);
     public static final Color DIM = new Color(0x9A92A8FF);
     public static final Color INK = new Color(0x161422FF);
@@ -34,7 +20,7 @@ public final class UiStyles {
     public static final Color ECHO = new Color(0xC9B8FFFF);
 
     public final BitmapFont font;
-    /** Putih polos: dipakai label yang warnanya diatur lewat markup "[#RRGGBB]". */
+
     public final Label.LabelStyle plain;
     public final Label.LabelStyle body;
     public final Label.LabelStyle dim;
@@ -74,15 +60,10 @@ public final class UiStyles {
         remnantIcon = new TextureRegionDrawable(assets.region("remnant_icon"));
     }
 
-    /**
-     * Font memakai markup warna ("[#RRGGBB]"). Teks dari naskah harus di-escape agar
-     * karakter '[' tidak dianggap tag, mis. "[E] Bicara".
-     */
     public static String escape(String text) {
         return text == null ? "" : text.replace("[", "[[");
     }
 
-    /** Kode markup warna, mis. hex(WARM) -> "[#FAD26EFF]". */
     public static String hex(Color c) {
         return "[#" + c.toString() + "]";
     }
@@ -91,12 +72,10 @@ public final class UiStyles {
         return new Label(escape(text), style);
     }
 
-    /** Persegi warna polos (tinta, tirai fade, garis pemisah). */
     public Drawable solid(Color color) {
         return pixel.tint(color);
     }
 
-    /** Tirai hitam layar penuh untuk transisi fade. Mulai dalam keadaan buram. */
     public Image fadeCurtain() {
         Image curtain = new Image(solid(Color.BLACK));
         curtain.setFillParent(true);

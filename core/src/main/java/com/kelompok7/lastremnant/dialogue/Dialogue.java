@@ -1,18 +1,9 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : Dialogue.java
-//  Bagian  : Dialogue & story (satu percakapan utuh / pohon dialog)
-//  PJ      : Carlos Ricardo Dwi Saputra
-//  Minggu  : W2
-// =============================================================================
 package com.kelompok7.lastremnant.dialogue;
 
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectMap;
 
-/** Kumpulan {@link DialogueNode} yang saling terhubung, dimulai dari {@code startId}. */
 public final class Dialogue {
-
     private final String id;
     private final String startId;
     private final ObjectMap<String, DialogueNode> nodes = new ObjectMap<>();
@@ -28,10 +19,6 @@ public final class Dialogue {
         }
     }
 
-    /**
-     * Dialog linear sederhana tanpa file JSON (dipakai untuk teks pendek seperti
-     * "Jejak memori ini sudah tersimpan").
-     */
     public static Dialogue linear(String id, String speakerId, String... lines) {
         Array<DialogueNode> list = new Array<>();
         for (int i = 0; i < lines.length; i++) {
@@ -41,10 +28,6 @@ public final class Dialogue {
         return new Dialogue(id, "l0", list);
     }
 
-    /**
-     * Pastikan semua rujukan next valid. Dipanggil saat naskah dimuat agar typo
-     * di JSON ketahuan saat game dibuka, bukan di tengah permainan.
-     */
     public void validate() {
         if (!nodes.containsKey(startId)) {
             throw new IllegalStateException("Dialog '" + id + "': start '" + startId + "' tidak ada");

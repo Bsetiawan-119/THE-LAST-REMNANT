@@ -17,8 +17,8 @@ zentra, kurir di Depok Selatan, mengantar paket tanpa pengirim bertuliskan "Untu
 |---|---|---|
 | W1 · 4–10 Nov | Setup repo, interface, naskah, player & collision | ✅ |
 | **W2 · 11–17 Nov** | **Sistem dialog, MemoryDevice + jurnal, MainMenu + GameScreen, integrasi + unit test** | ✅ **prototype playable** |
-| W3 · 18–24 Nov | World/peta kota, Puzzle + QuestManager, konten NPC, DialogueUI/JournalUI final | Iwan, Insan🔄 Iqbal (Weapon + Inventory, peta Kota Kepompong + ruang rahasia) ✅ Carlos (Naskah + dialog Stage 1, adegan BANGUN, sprite/portrait Zentra, Boneka & Kruk) ✅ |
-| W4 · 25 Nov–1 Des | 3 fragmen memori, 2 ending, Pause & Ending screen | ⏳ |
+| W3 · 18–24 Nov | World/peta kota, Puzzle + QuestManager, konten NPC, DialogueUI/JournalUI final | Iwan, Insan🔄 Weapon + Inventory, peta Kota Kepompong + ruang rahasia ✅ Carlos (Naskah + dialog Stage 1, adegan BANGUN, sprite/portrait Zentra, Boneka & Kruk) ✅ |
+| W4 · 25 Nov–1 Des | 3 fragmen memori, 2 ending, Pause & Ending screen | 🔄 **Stage 2 Perpustakaan Arsip** (6 ruangan, kotak panah, gelombang Penghapus) ✅ · ending & pause ⏳ |
 | W5 · 2–8 Des | Regression test, debugging, final release | ⏳ |
 
 **Isi prototype W2:** menu utama → intro → jalan-jalan dengan collision → bicara dengan Bu Sari (dialog bercabang) → antar paket ke Pak Darto → **The Remnant** aktif → pindai 3 benda (radio, foto, layangan) → kilas balik + entri jurnal → percakapan penutup dengan Bu Sari (akhir W2).
@@ -38,6 +38,9 @@ gradlew.bat lwjgl3:run
 
 # buka langsung peta Stage 1 (Kota Kepompong) untuk uji senjata & peta
 ./gradlew lwjgl3:run "-Pmap=maps/kota_kepompong.tmx"   # Windows: .\gradlew.bat lwjgl3:run "-Pmap=maps/kota_kepompong.tmx"
+
+# buka langsung Stage 2 (Perpustakaan Arsip)
+./gradlew lwjgl3:run "-Pmap=maps/perpustakaan_arsip.tmx"
 
 # unit test semua modul
 ./gradlew core:test
@@ -62,6 +65,8 @@ Menjalankan dari IDE: panel Gradle → `lwjgl3 → Tasks → application → run
 | Q / 1–3 | Senjata berikutnya / pilih slot (1 = pisau) |
 | E atau F | Ambil senjata di lantai |
 | G | Buang senjata di tangan (pisau tidak bisa) |
+| F5 | Simpan manual |
+| Kotak berlambang: A/D, E/klik, 1–3, R, Esc | Pilih lambang, putar, putar langsung, **ulang (semua ke atas)**, tutup |
 | Esc | Kembali ke menu *(diganti Pause Menu di W4)* |
 | F11 | Layar penuh |
 
@@ -130,7 +135,25 @@ docs/          panduan W2, laporan mingguan, preview peta
 Semua pixel art, font, dan SFX saat ini dibuat oleh `tools/generate_placeholder_assets.py`, sesuai mitigasi risiko di proposal: *"gunakan aset sementara sampai aset final siap"*.  
 Untuk mengganti aset, **timpa file dengan nama dan ukuran grid yang sama** (karakter: 16×24 px, 4 kolom × 4 baris; tile: 16×16). Kode Java tidak perlu diubah.
 
-### Peta Stage 1: Kota Kepompong (W3, Iqbal)
+### Peta Stage 2: Perpustakaan Arsip (W4)
+`assets/maps/perpustakaan_arsip.tmx` (136×34 tile) dibuat oleh `tools/generate_stage2_assets.py` dan boleh diedit di Tiled.
+Pratinjau: `docs/preview_perpustakaan_arsip.png` dan `docs/perpustakaan/*.png` (aula + tiap ruangan).
+Masuk otomatis setelah rekaman TV Stage 1 selesai (aksi dialog `stage:maps/perpustakaan_arsip.tmx`).
+
+| Pintu | Ruangan | Teka-teki | Hadiah |
+|---|---|---|---|
+| I | Lobi & Katalog | urutkan 4 laci sesuai tahun (catatan pustakawan) | `key_perunggu` |
+| II | Ruang Koran | susun 4 koran sesuai tanggal | `key_perak` |
+| III | Ruang Rekaman | putar 5 kaset Kruk sesuai tanggal label | `key_kuningan` |
+| IV | Arsip Bawah | pasang 3 sekring sesuai coretan di dinding | `key_besi` + map Protokol Darurat |
+| V | Ruang Kerja Dr. Zentra Arsana | **kotak berlambang** (medali daun/akar/bunga berputar searah jarum jam): kiri 1×, tengah 3×, kanan 3× (petunjuk: catatan riset di pojok kiri bawah) | Amulet Sesal + `key_akar` + kilas balik |
+| VI | Lift Akar | panel lift | `stage2_done` → menuju Stage 3 |
+
+Setiap kali Zentra **keluar dari ruangan**, 5 Penghapus muncul di aula (gelombang lama diganti).
+Jumlah & jenis: properti peta `waveSize`, `waveEnemy`. Setiap kunci menyimpan checkpoint (aksi `checkpoint`).
+`Stage2MapIntegrityTest` memastikan urutan kunci tidak bisa dilompati dan tiap ruangan bisa ditinggalkan.
+
+### Peta Stage 1: Kota Kepompong (W3)
 `assets/maps/kota_kepompong.tmx` (80×44 tile) dibuat oleh `tools/generate_stage1_assets.py` dan boleh diedit di Tiled.
 Pratinjau: `docs/preview_kota_kepompong.png`. Alur: kepompong Z-02 → pistol di pos ronda → rumah No. 17 →
 pindai radio (flag `scanned_radio`) → rak bergeser → ruang rahasia (TV, catatan) → flag `tv_watched` → puing di ujung gang terbuka.
@@ -140,16 +163,20 @@ Jenis objek baru di layer `entities` (properti `kind`):
 
 | kind | Properti | Dipakai oleh |
 |---|---|---|
-| `weapon` | `weaponId` (pistol), `ammo`, `reserve` | WeaponSystem (Iqbal) |
-| `dummy` | `hp` | Boneka latihan sementara (Iqbal) |
-| `warp` | `target` (nama objek tujuan), `label`, `facing` | Pintu luar ↔ dalam (Iqbal) |
+| `weapon` | `weaponId` (pistol), `ammo`, `reserve` | WeaponSystem |
+| `dummy` | `hp` | Boneka latihan sementara |
+| `warp` | `target` (nama objek tujuan), `label`, `facing` | Pintu luar ↔ dalam |
 | `marker` | `facing` | Tujuan warp |
-| `barrier` | `openFlag`, `sprite`, `openSprite` | Rak rahasia, puing gang (Iqbal) |
+| `barrier` | `openFlag`, `sprite`, `openSprite` | Rak rahasia, puing gang |
 | `inspect` | `dialogueId`, `label`, `setFlag`, `requiresFlag` | TV, catatan, foto (isi dialog: Carlos) |
 | `enemy` | `enemyId` | **Penanda** untuk Enemy (Insan) |
 | `hiding` | – | **Penanda** untuk HidingSpot |
 | `checkpoint` | `id` | **Penanda** untuk checkpoint (Setiawan) |
 | `exit` | `nextMap`, `label` | **Penanda** pindah ke Stage 2 (Setiawan, W4) |
+| `warp` (W4) | + `requiresFlag`, `lockedText`, `lockedLabel`, `trigger` | Pintu terkunci & `trigger=wave` (gelombang musuh) |
+| `inspect` (W4) | + `doneFlag`, `doneText` | Teka-teki yang sudah selesai tidak diulang |
+| `puzzle` | `answer`, `solvedFlag`, `dialogueId`, `title`, `sprite`, `openSprite`, `doneText` | Kotak berlambang panah (PuzzleBox) |
+| `spawn` | – | Titik muncul gelombang musuh |
 
 ### Menambah konten tanpa menyentuh Java
 - **Dialog baru**: tambahkan di `assets/data/dialogues.json`.

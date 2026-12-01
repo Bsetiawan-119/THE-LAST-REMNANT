@@ -1,23 +1,13 @@
-// =============================================================================
-//  THE LAST REMNANT · Kelompok 7
-//  File    : PickupResult.java
-//  Bagian  : Combat (hasil mengambil senjata)
-//  PJ      : Iqbal Aulia Rachman
-//  Minggu  : W3
-// =============================================================================
 package com.kelompok7.lastremnant.combat;
 
-/** Hasil {@link Inventory#pickup(Weapon)}. */
 public final class PickupResult {
-
     public enum Type {
-        /** Masuk slot kosong. */
         STORED,
-        /** Senjata sejenis sudah ada: pelurunya digabung, benda di lantai hilang. */
+
         MERGED,
-        /** Slot penuh: ditukar dengan senjata di tangan, yang lama jatuh ke lantai. */
+
         SWAPPED,
-        /** Ditolak (benda yang sama sudah dipegang / pisau kedua). */
+
         REJECTED
     }
 
@@ -49,12 +39,10 @@ public final class PickupResult {
         return type;
     }
 
-    /** Senjata lama yang harus diletakkan di lantai (hanya untuk SWAPPED). */
     public Weapon getDropped() {
         return dropped;
     }
 
-    /** Benda di lantai sudah masuk inventori dan harus dihapus dari dunia. */
     public boolean isTaken() {
         return type != Type.REJECTED;
     }
