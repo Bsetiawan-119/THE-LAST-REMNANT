@@ -27,6 +27,7 @@ public class SangExitiumTest {
     private Player player;
     private Array<PowerCocoon> cocoons;
     private SangExitium boss;
+    private final List<Float> spikeXs = new ArrayList<>();
     private int spikes;
     private int minions;
     private final Attack shot = Attack.projectile("pistol", 2, Direction.UP, new Rectangle(0, 0, 2, 2), 200, 100);
@@ -36,7 +37,7 @@ public class SangExitiumTest {
         @Override public void onBossPhaseChanged(SangExitium b, SangExitium.Phase phase) { events.add("phase:" + phase); }
         @Override public void onBossMaskBroken(SangExitium b) { events.add("mask"); }
         @Override public void onBossDefeated(SangExitium b) { events.add("defeated"); }
-        @Override public void spawnRootSpike(float x, float y) { spikes++; }
+        @Override public void spawnRootSpike(float x, float y) { spikes++; spikeXs.add(x); }
         @Override public void spawnMinions(int count) { minions += count; }
         @Override public void setBossSinging(boolean singing) { events.add("sing:" + singing); }
         @Override public void onBossHint(String text) { }
@@ -81,6 +82,54 @@ public class SangExitiumTest {
         boss.takeDamage(2, shot);
         assertEquals(1f, boss.getProgress(), 0.001f);
         assertEquals(SangExitium.Phase.KENANG, boss.getPhase());
+    }
+
+    @Test
+    public void kenangMenjadwalkanAkarKeduaDiPosisiPemainTerbaru() {
+        flags.add(SangExitium.FLAG_AWAKE);
+        tick(1);
+        for (int i = 0; i < 60 && spikes == 0; i++) tick(1);
+        assertEquals(1, spikes);
+        assertEquals(320f, spikeXs.get(0), 0.01f);
+        player.setPosition(370, 100);
+        tick(10);
+        assertEquals(1, spikes);
+        tick(12);
+        assertEquals(2, spikes);
+        assertEquals(370f, spikeXs.get(1), 0.01f);
+    }
+
+    @Test
+    public void sesalButuhSetidaknyaDuaNyanyianUntukMenghabiskanInti() {
+        toPhase2();
+        for (int i = 0; i < 200 && !boss.isSinging(); i++) tick(1);
+        assertTrue(boss.isSinging());
+        boss.takeDamage(SangExitium.CORE_HP, shot);
+        assertEquals(SangExitium.Phase.SESAL, boss.getPhase());
+        assertEquals(6, boss.getCoreHp());
+        assertFalse(boss.isSinging());
+        boss.takeDamage(2, shot);
+        assertEquals(6, boss.getCoreHp());
+        for (int i = 0; i < 200 && !boss.isSinging(); i++) tick(1);
+        assertTrue(boss.isSinging());
+        assertEquals(2 * SangExitium.MINIONS_PER_SONG, minions);
+        for (int i = 0; i < 3; i++) boss.takeDamage(2, shot);
+        assertEquals(SangExitium.Phase.RINDU, boss.getPhase());
+    }
+
+    @Test
+    public void faseRinduMemakaiAkarSetelahJedaDanBerhentiSaatKalah() {
+        flags.addAll(Arrays.asList(SangExitium.FLAG_AWAKE, SangExitium.FLAG_PHASE3));
+        tick(1);
+        player.setPosition(580, 30);
+        tick(100);
+        assertEquals(0, spikes);
+        tick(37);
+        assertEquals(1, spikes);
+        assertTrue(boss.illuminate());
+        for (int i = 0; i < SangExitium.SMALL_HP; i++) boss.takeDamage(1, knife);
+        tick(160);
+        assertEquals(1, spikes);
     }
 
     @Test
@@ -138,5 +187,6 @@ public class SangExitiumTest {
         flags.addAll(Arrays.asList(SangExitium.FLAG_AWAKE, SangExitium.FLAG_PHASE2, SangExitium.FLAG_PHASE3));
         tick(1);
         assertEquals(SangExitium.Phase.RINDU, boss.getPhase());
+        for (PowerCocoon cocoon : cocoons) assertFalse(cocoon.isAlive());
     }
 }

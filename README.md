@@ -141,9 +141,9 @@ Gambar boss: `sprites/exitium.png` (8 frame 96×96), `exitium_kecil(_hit)`, `obj
 
 | Fase | Sang Exitium | Cara menang |
 |---|---|---|
-| 1 Kenang | Akar menembus lantai (ada bayangan merah dulu) | Hancurkan 4 kepompong daya |
-| 2 Sesal | Bernyanyi: layar gelap, Zentra melambat, Boneka datang | Tembak inti saat bernyanyi (tembakan pertama: topeng pecah, wajah Kruk) |
-| 3 Rindu | Cangkang runtuh, wujud kecil cepat keluar, dunia mimpi 16.40 | Tahan **L** untuk menyorot senter Kruk sampai Exitium membeku, lalu tusuk dengan pisau (peluru tidak mempan) |
+| 1 Kenang | Dua akar muncul beruntun dengan peringatan posisi | Hancurkan 4 kepompong daya |
+| 2 Sesal | Bernyanyi: layar gelap, Zentra melambat, Boneka datang | Serang inti saat bernyanyi. Inti 12 HP dan menutup setelah 6 damage per nyanyian. |
+| 3 Rindu | Wujud kecil mengejar dan memanggil akar saat tidak dibekukan | Tahan **L** untuk menyorot senter Kruk sampai Exitium membeku, lalu tusuk dengan pisau (peluru tidak mempan). Jika baterai habis, lepas L dahulu dan tunggu baterai terisi. |
 
 Pilihan sebelum bertarung memberi flag `teguh` / `ragu` / `maaf`. Setelah menang: twist Z-01, lalu permintaan ke Kalpataru:
 **A Bangun**, **B Yang Terlupakan**, **C Mimpi Abadi** (hanya muncul bila `ragu`). Ending A punya adegan tambahan bila `maaf`.
@@ -167,8 +167,8 @@ Masuk otomatis setelah rekaman TV Stage 1 selesai (aksi dialog `stage:maps/perpu
 | V | Ruang Kerja Dr. Zentra Arsana | **kotak berlambang** (medali daun/akar/bunga berputar searah jarum jam): kiri 1×, tengah 3×, kanan 3× (petunjuk: catatan riset di pojok kiri bawah) | Amulet Sesal + `key_akar` + kilas balik |
 | VI | Lift Akar | panel lift | `stage2_done` → menuju Stage 3 |
 
-Setiap kali Zentra **keluar dari ruangan**, 5 Penghapus muncul di aula (gelombang lama diganti).
-Jumlah & jenis: properti peta `waveSize`, `waveEnemy`. Setiap kunci menyimpan checkpoint (aksi `checkpoint`).
+Tiga Penghapus berpatroli setelah intro selesai. Setiap kali Zentra **keluar dari ruangan**, hingga tujuh Penghapus menggantikan gelombang sebelumnya di aula.
+Jumlah & jenis: properti peta `initialWaveSize`, `waveSize`, `waveEnemy`. Setiap kunci menyimpan checkpoint (aksi `checkpoint`).
 `Stage2MapIntegrityTest` memastikan urutan kunci tidak bisa dilompati dan tiap ruangan bisa ditinggalkan.
 
 ### Peta Stage 1: Kota Kepompong (W3)

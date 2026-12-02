@@ -11,22 +11,38 @@ import com.kelompok7.lastremnant.entity.Player;
 import com.kelompok7.lastremnant.world.CollisionSystem;
 
 public final class Enemy extends Entity implements Damageable {
-    private static final float DETECT_RADIUS = 75f;
-    private static final float LOSE_RADIUS = 110f;
     private static final float ATTACK_INTERVAL = 1.2f;
-    private static final float PATROL_RADIUS = 24f;
+
+    public enum Profile {
+        BONEKA(24f, 18f, 46f, 75f, 110f),
+        PENGHAPUS(48f, 24f, 50f, 88f, 120f);
+
+        private final float patrolRadius;
+        private final float patrolSpeed;
+        private final float chaseSpeed;
+        private final float detectRadius;
+        private final float loseRadius;
+
+        Profile(float patrolRadius, float patrolSpeed, float chaseSpeed, float detectRadius, float loseRadius) {
+            this.patrolRadius = patrolRadius;
+            this.patrolSpeed = patrolSpeed;
+            this.chaseSpeed = chaseSpeed;
+            this.detectRadius = detectRadius;
+            this.loseRadius = loseRadius;
+        }
+    }
 
     public enum Behavior {
         PATROL {
             @Override void act(Enemy enemy, float delta) {
-                float endX = enemy.homeX + enemy.patrolSign * PATROL_RADIUS;
-                boolean blocked = enemy.walkTo(endX, enemy.homeY, 18f, delta);
+                float endX = enemy.homeX + enemy.patrolSign * enemy.profile.patrolRadius;
+                boolean blocked = enemy.walkTo(endX, enemy.homeY, enemy.profile.patrolSpeed, delta);
                 if (blocked || Math.abs(enemy.getX() - endX) < 0.1f) enemy.patrolSign *= -1;
             }
         },
         CHASE {
             @Override void act(Enemy enemy, float delta) {
-                enemy.walkTo(enemy.player.getX(), enemy.player.getY(), 46f, delta);
+                enemy.walkTo(enemy.player.getX(), enemy.player.getY(), enemy.profile.chaseSpeed, delta);
             }
         },
         ATTACK {
@@ -46,6 +62,7 @@ public final class Enemy extends Entity implements Damageable {
     private final Player player;
     private final CollisionSystem collision;
     private final CharacterSprites sprites;
+    private final Profile profile;
     private final Health health = new Health(3);
     private final Rectangle hurtbox = new Rectangle();
     private final float homeX;
@@ -58,7 +75,13 @@ public final class Enemy extends Entity implements Damageable {
     private Behavior behavior = Behavior.PATROL;
 
     public Enemy(float x, float y, Player player, CollisionSystem collision, CharacterSprites sprites) {
+        this(x, y, player, collision, sprites, Profile.BONEKA);
+    }
+
+    public Enemy(float x, float y, Player player, CollisionSystem collision, CharacterSprites sprites,
+                 Profile profile) {
         super(x, y, 10f, 8f);
+        this.profile = profile;
         homeX = x;
         homeY = y;
         this.player = player;
@@ -70,7 +93,7 @@ public final class Enemy extends Entity implements Damageable {
         if (!isAlive() || !player.getHealth().isAlive() || delta <= 0f) return;
         cooldown = Math.max(0f, cooldown - delta);
         moving = false;
-        float radius = behavior == Behavior.PATROL ? DETECT_RADIUS : LOSE_RADIUS;
+        float radius = behavior == Behavior.PATROL ? profile.detectRadius : profile.loseRadius;
         if (hitbox.overlaps(player.getHitbox())) {
             behavior = Behavior.ATTACK;
         } else if (position.dst2(player.getPosition()) <= radius * radius) {

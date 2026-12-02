@@ -145,6 +145,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     private final Array<Entity> pendingAdd = new Array<>();
     private BossBar bossBar;
     private boolean clearMinions;
+    private boolean clearSpikes;
     private BossArt bossArt;
     private Flashlight flashlight;
     private boolean huskAdded;
@@ -382,7 +383,15 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                     world.getDisplayName());
             story.setObjective(world.getProperty("objective", "Ambil pistol di pos ronda, lalu cari rumah No. 17."));
             String intro = world.getProperty("introDialogue", null);
-            if (intro != null) startDialogue(intro, null);
+            int initialWaveSize = parseInt(world.getProperty("initialWaveSize", null), 0);
+            Runnable onIntroFinished = initialWaveSize > 0
+                    ? () -> spawnWave(player.getX(), player.getY(), initialWaveSize)
+                    : null;
+            if (intro != null) {
+                startDialogue(intro, onIntroFinished);
+            } else if (onIntroFinished != null) {
+                onIntroFinished.run();
+            }
         }
 
         // iwan: [CHECKPOINT] stage dimulai dari awal: langsung buat checkpoint awal stage
@@ -430,6 +439,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         showBossBar();
         hud.showToast("Sang Exitium - " + phase.getTitle());
         if (phase == SangExitium.Phase.SESAL) {
+            clearSpikes = true;
             // iwan: [CHECKPOINT] boss masuk fase 2: simpan checkpoint supaya mati tidak mengulang fase 1
             story.setFlag(SangExitium.FLAG_PHASE2);
             story.setObjective("Saat Sang Exitium bernyanyi, tembak intinya.");
@@ -440,6 +450,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             story.setFlag(SangExitium.FLAG_PHASE3);
             story.setObjective("Sorot Exitium dengan senter [L] sampai membeku, lalu tusuk dengan pisau.");
             clearMinions = true;
+            clearSpikes = true;
             bossBar.setDream(true);
             checkpoint.saveCheckpoint(mapPath);
             if (!story.hasFlag("senter_kruk") && dialogues.has("s3_senter")) startDialogue("s3_senter", null);
@@ -460,6 +471,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         assets.play("scan", 0.8f, 0.7f);
         player.setSpeed(Constants.PLAYER_SPEED);
         clearMinions = true;
+        clearSpikes = true;
         story.setFlag("exitium_kalah");
         startDialogue("s3_kebenaran", null);
     }
@@ -474,22 +486,24 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     @Override
     public void spawnMinions(int count) {
         if (waveSpawns.size == 0) return;
-        for (int i = minions.size - 1; i >= 0; i--) {
-            if (!minions.get(i).isAlive()) minions.removeIndex(i);
-        }
         CharacterSprites sprites = assets.characterSprites(world.getProperty("minionEnemy", "boneka"));
-        Array<Vector2> pool = new Array<>(waveSpawns);
-        pool.shuffle();
         int spawned = 0;
-        for (Vector2 p : pool) {
+        for (Vector2 p : findEnemySpawnPoints(player.getX(), player.getY())) {
             if (minions.size >= 4 || spawned >= count) break;
-            if (p.dst2(player.getX(), player.getY()) < Constants.WAVE_MIN_DISTANCE * Constants.WAVE_MIN_DISTANCE) continue;
+            if (minionNear(p)) continue;
             Enemy e = new Enemy(p.x, p.y, player, collision, sprites);
             minions.add(e);
             pendingAdd.add(e);
             weapons.addTarget(e);
             spawned++;
         }
+    }
+
+    private boolean minionNear(Vector2 point) {
+        for (Enemy minion : minions) {
+            if (minion.isAlive() && point.dst2(minion.getPosition()) < 24f * 24f) return true;
+        }
+        return false;
     }
 
     @Override
@@ -520,8 +534,13 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
                 assets.play("rustle", 0.6f, 1.3f);
             }
         }
-        for (Enemy m : minions) {
-            if (!m.isAlive() && burstDone.add(m)) burst(m.getX(), m.getY(), "fx_cotton", 24, 0.07f);
+        for (int i = minions.size - 1; i >= 0; i--) {
+            Enemy minion = minions.get(i);
+            if (minion.isAlive()) continue;
+            burst(minion.getX(), minion.getY(), "fx_cotton", 24, 0.07f);
+            entities.removeValue(minion, true);
+            weapons.removeTarget(minion);
+            minions.removeIndex(i);
         }
         for (int i = bursts.size - 1; i >= 0; i--) {
             FxBurst fx = bursts.get(i);
@@ -659,9 +678,18 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }
         boolean frozen = !inputHandler.isEnabled();
         for (Entity e : entities) {
+            if (clearSpikes && e instanceof RootSpike) continue;
             if (frozen && (e instanceof Enemy || e instanceof SangExitium || e instanceof RootSpike
                     || e instanceof PowerCocoon)) continue;
             e.update(delta);
+        }
+        if (clearSpikes) {
+            for (RootSpike spike : spikes) {
+                entities.removeValue(spike, true);
+                pendingAdd.removeValue(spike, true);
+            }
+            spikes.clear();
+            clearSpikes = false;
         }
         if (pendingAdd.size > 0) {
             entities.addAll(pendingAdd);
@@ -909,10 +937,13 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     @Override
     public void onWarpTrigger(String trigger, float x, float y) {
-        if ("wave".equals(trigger)) spawnWave(x, y);
+        if ("wave".equals(trigger)) {
+            int size = parseInt(world.getProperty("waveSize", null), Constants.WAVE_SIZE);
+            spawnWave(x, y, size);
+        }
     }
 
-    private void spawnWave(float px, float py) {
+    private void spawnWave(float px, float py, int size) {
         if (waveSpawns.size == 0) return;
         for (Enemy old : wave) {
             entities.removeValue(old, true);
@@ -920,7 +951,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         }
         wave.clear();
 
-        int size = parseInt(world.getProperty("waveSize", null), Constants.WAVE_SIZE);
+        if (size <= 0) return;
         String spriteKey = world.getProperty("waveEnemy", "penghapus");
         CharacterSprites sprites;
         try {
@@ -930,25 +961,31 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             sprites = assets.characterSprites("boneka");
         }
 
-        Array<Vector2> far = new Array<>();
-        Array<Vector2> near = new Array<>();
-        float min2 = Constants.WAVE_MIN_DISTANCE * Constants.WAVE_MIN_DISTANCE;
-        for (Vector2 p : waveSpawns) {
-            (p.dst2(px, py) >= min2 ? far : near).add(p);
+        Enemy.Profile profile = "penghapus".equals(spriteKey) ? Enemy.Profile.PENGHAPUS : Enemy.Profile.BONEKA;
+        for (Vector2 point : findEnemySpawnPoints(px, py)) {
+            if (wave.size >= size) break;
+            Enemy enemy = new Enemy(point.x, point.y, player, collision, sprites, profile);
+            entities.add(enemy);
+            weapons.addTarget(enemy);
+            wave.add(enemy);
         }
-        far.shuffle();
-        near.shuffle();
-        far.addAll(near);
-        for (int i = 0; i < size; i++) {
-            Vector2 p = far.get(i % far.size);
-            float jitter = i >= far.size ? MathUtils.random(-6f, 6f) : 0f;
-            Enemy e = new Enemy(p.x + jitter, p.y, player, collision, sprites);
-            entities.add(e);
-            weapons.addTarget(e);
-            wave.add(e);
+        if (wave.notEmpty()) {
+            assets.play("rustle", 0.9f, 1f);
+            hud.showToast("Kertas-kertas berdesir... sesuatu bangun di antara rak.");
         }
-        assets.play("rustle", 0.9f, 1f);
-        hud.showToast("Kertas-kertas berdesir... sesuatu bangun di antara rak.");
+    }
+
+    private Array<Vector2> findEnemySpawnPoints(float x, float y) {
+        Array<Vector2> available = new Array<>();
+        Rectangle feet = new Rectangle();
+        float minimumDistance2 = Constants.WAVE_MIN_DISTANCE * Constants.WAVE_MIN_DISTANCE;
+        for (Vector2 point : waveSpawns) {
+            if (point.dst2(x, y) < minimumDistance2) continue;
+            feet.set(point.x - 5f, point.y, 10f, 8f);
+            if (!collision.isBlocked(feet, null)) available.add(point);
+        }
+        available.shuffle();
+        return available;
     }
 
     @Override

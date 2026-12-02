@@ -117,6 +117,7 @@ public class Stage2MapIntegrityTest {
         assertNotNull("objective", mapProps.get("objective"));
         assertTrue("sprite gelombang tidak ada", Files.exists(assetsDir.resolve("sprites/" + mapProps.get("waveEnemy") + ".png")));
         assertEquals(String.valueOf(Constants.WAVE_SIZE), mapProps.get("waveSize"));
+        assertEquals("3", mapProps.get("initialWaveSize"));
     }
 
     @Test
@@ -162,7 +163,11 @@ public class Stage2MapIntegrityTest {
     public void semuaObjekDiDalamPeta() {
         Rectangle map = new Rectangle(0, 0, width * Constants.TILE_SIZE, height * Constants.TILE_SIZE);
         for (Obj o : objects) {
-            assertTrue("di luar peta: " + o.name, map.contains(o.rect));
+            Rectangle r = o.rect;
+            assertTrue("di luar peta: " + o.name,
+                    r.x >= map.x && r.y >= map.y
+                            && r.x + r.width <= map.x + map.width
+                            && r.y + r.height <= map.y + map.height);
         }
     }
 

@@ -18,6 +18,7 @@ public class Flashlight {
     private float charge = MAX_CHARGE;
     private boolean owned;
     private boolean on;
+    private boolean mustRelease;
     private float flicker;
 
     public Flashlight(TextureRegion cone, TextureRegion held) {
@@ -27,6 +28,7 @@ public class Flashlight {
 
     public void give() {
         owned = true;
+        mustRelease = false;
         charge = MAX_CHARGE;
     }
 
@@ -53,12 +55,16 @@ public class Flashlight {
             on = false;
             return;
         }
-        if (on) {
+        if (!wantOn) mustRelease = false;
+        if (on && wantOn) {
             charge = Math.max(0f, charge - delta);
-            if (!wantOn || charge <= 0f) on = false;
+            if (charge <= 0f) {
+                on = false;
+                mustRelease = true;
+            }
         } else {
             charge = Math.min(MAX_CHARGE, charge + RECHARGE_RATE * delta);
-            if (wantOn && charge >= MIN_TO_START) on = true;
+            on = wantOn && !mustRelease && charge >= MIN_TO_START;
         }
     }
 

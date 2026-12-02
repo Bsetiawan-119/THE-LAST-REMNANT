@@ -1842,7 +1842,8 @@ def write_tmx(m, merged, ts_w, ts_h):
   <property name="introDialogue" value="s2_masuk"/>
   <property name="objective" value="Telusuri perpustakaan. Mulai dari pintu I: Lobi &amp; Katalog."/>
   <property name="waveEnemy" value="penghapus"/>
-  <property name="waveSize" value="5"/>
+  <property name="initialWaveSize" value="3"/>
+  <property name="waveSize" value="7"/>
   <property name="checkpointOnWarp" value="true"/>
  </properties>
  <tileset firstgid="1" name="perpus" tilewidth="{T}" tileheight="{T}" spacing="{SPACING}" margin="{MARGIN}" tilecount="{len(NAMES)}" columns="{COLS}">

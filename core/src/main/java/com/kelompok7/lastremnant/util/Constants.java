@@ -49,7 +49,7 @@ public final class Constants {
 
     public static final String STAGE2_MAP = "maps/perpustakaan_arsip.tmx";
 
-    public static final int WAVE_SIZE = 5;
+    public static final int WAVE_SIZE = 7;
 
     public static final float WAVE_MIN_DISTANCE = 96f;
 
