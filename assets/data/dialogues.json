@@ -773,8 +773,27 @@
         {
           "id": "m",
           "speaker": "narrator",
-          "text": "Zentra menyelinap keluar lewat gang selatan, menembus kota yang dililit akar, menuju titik itu.",
+          "text": "Zentra menyelinap keluar lewat gang selatan, menembus jalanan Depok yang sunyi dan dililit akar hitam.",
+          "next": "n",
           "actions": [
+            "scene:bg_city_ruin"
+          ]
+        },
+        {
+          "id": "n",
+          "speaker": "narrator",
+          "text": "Menghindari sorot lampu Boneka di reruntuhan jalan, langkahnya berhenti di depan gedung Perpustakaan Arsip Kota.",
+          "next": "o",
+          "actions": [
+            "scene:bg_library"
+          ]
+        },
+        {
+          "id": "o",
+          "speaker": "zentra",
+          "text": "Amulet kedua ada di dalam sini... dan semua jawaban tentang Kruk.",
+          "actions": [
+            "scene:off",
             "stage:maps/perpustakaan_arsip.tmx"
           ]
         }

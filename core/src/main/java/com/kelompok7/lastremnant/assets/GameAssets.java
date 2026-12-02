@@ -27,10 +27,12 @@ public class GameAssets implements Disposable {
             "wpn_flashlight", "wpn_flashlight_held", "kunci_kalpataru", "amulet_rindu"
     };
     private static final String[] BACKGROUNDS = {
-            "ending_a", "ending_b", "ending_c", "bg_wake", "bg_kalpataru"
+            "ending_a", "ending_b", "ending_c", "bg_wake", "bg_kalpataru",
+            "bg_city_ruin", "bg_library"
     };
     private static final String[] PORTRAITS = {
-            "exitium", "kruk_fused", "kalpataru", "zentra_awake", "kruk", "sari", "zentra"
+            "exitium", "kruk_fused", "kalpataru", "zentra_awake", "kruk", "sari", "zentra",
+            "darto", "zentra_mask"
     };
     private static final String[] UI = {
             "panel", "tag", "cursor", "slot_empty", "slot_full", "vignette", "pixel",
