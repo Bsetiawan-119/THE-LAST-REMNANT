@@ -38,6 +38,9 @@ public class InputHandler extends InputAdapter {
         h.bindPress(Keys.NUM_3, SwitchWeaponCommand.toSlot(2));
         h.bindPress(Keys.F, PickupCommand.INSTANCE);
         h.bindPress(Keys.G, DropCommand.INSTANCE);
+        // [W5 Iqbal] alternatif: J sudah dipakai jurnal, jadi pakai Z/X untuk senjata sebelumnya/berikutnya
+        h.bindPress(Keys.Z, SwitchWeaponCommand.PREVIOUS_WEAPON);
+        h.bindPress(Keys.X, SwitchWeaponCommand.NEXT_WEAPON);
         return h;
     }
 
@@ -95,6 +98,14 @@ public class InputHandler extends InputAdapter {
             c.execute(player);
         }
         pressedQueue.clear();
+    }
+
+    // [W5 Iqbal] roda mouse: bawah = senjata berikutnya, atas = sebelumnya
+    @Override
+    public boolean scrolled(float amountX, float amountY) {
+        if (!enabled || amountY == 0f) return false;
+        pressedQueue.add(amountY > 0 ? SwitchWeaponCommand.NEXT_WEAPON : SwitchWeaponCommand.PREVIOUS_WEAPON);
+        return true;
     }
 
     public void setEnabled(boolean enabled) {

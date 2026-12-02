@@ -26,6 +26,8 @@ public class SaveData {
 
     public ArrayList<WeaponSave> weapons = new ArrayList<>();
     public String activeWeaponId;
+    // [W5 Iqbal] sisa rompi pelindung (0 kalau simpanan lama)
+    public int armor;
 
     public SaveData() {
     }

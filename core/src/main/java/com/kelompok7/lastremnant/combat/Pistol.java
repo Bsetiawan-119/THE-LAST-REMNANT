@@ -14,4 +14,8 @@ public class Pistol extends RangedWeapon {
                 Constants.PISTOL_MAGAZINE, Constants.PISTOL_RELOAD_TIME,
                 Constants.BULLET_SPEED, Constants.BULLET_RANGE, loaded, reserve);
     }
+
+    static int magazine() {
+        return Constants.PISTOL_MAGAZINE;
+    }
 }

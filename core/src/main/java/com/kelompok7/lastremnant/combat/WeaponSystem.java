@@ -20,6 +20,7 @@ public class WeaponSystem {
     private final CollisionSystem collision;
     private final SpriteSource sprites;
     private final Array<WeaponPickup> floor = new Array<>();
+    private final Array<SupplyPickup> supplies = new Array<>();
     private final Array<Projectile> projectiles = new Array<>();
     private final Array<Slash> slashes = new Array<>();
     private final Array<Damageable> targets = new Array<>();
@@ -36,6 +37,14 @@ public class WeaponSystem {
     public int spawnFromWorld(World world) {
         int n = 0;
         for (World.Spawn s : world.getSpawns()) {
+            if ("supply".equals(s.kind)) {
+                Supply supply = Supply.fromId(s.prop("supplyId"));
+                if (supply == null) continue;
+                spawnSupply(supply, parseInt(s.prop("amount"), supply.getDefaultAmount()),
+                        s.name != null ? takenFlagFor(s.name) : null, s.x, s.y);
+                n++;
+                continue;
+            }
             if (!"weapon".equals(s.kind)) continue;
             String id = s.prop("weaponId");
             if (!WeaponFactory.isKnown(id)) continue;
@@ -50,6 +59,36 @@ public class WeaponSystem {
         p.setOwner(this);
         floor.add(p);
         return p;
+    }
+
+    // [W5 Iqbal] flag cerita untuk perlengkapan yang sudah dipakai (tersimpan di checkpoint)
+    public static String takenFlagFor(String spawnName) {
+        return "ambil_" + spawnName;
+    }
+
+    public SupplyPickup spawnSupply(Supply supply, int amount, String takenFlag, float x, float y) {
+        SupplyPickup p = new SupplyPickup(supply, amount, takenFlag, x, y, region(supply.getSpriteKey()), region("shadow"));
+        p.setOwner(this);
+        supplies.add(p);
+        return p;
+    }
+
+    /** Hapus perlengkapan yang flag-nya sudah tercatat (dipanggil setelah checkpoint dipulihkan). */
+    public int discardTakenSupplies(FlagCheck taken) {
+        int n = 0;
+        for (int i = supplies.size - 1; i >= 0; i--) {
+            String f = supplies.get(i).getTakenFlag();
+            if (f != null && taken.has(f)) {
+                supplies.removeIndex(i);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    @FunctionalInterface
+    public interface FlagCheck {
+        boolean has(String flag);
     }
 
     public void addTarget(Damageable target) {
@@ -76,6 +115,7 @@ public class WeaponSystem {
             if (s.life <= 0f) slashes.removeIndex(i);
         }
         for (WeaponPickup p : floor) p.update(delta);
+        for (SupplyPickup p : supplies) p.update(delta);
     }
 
     private void handleDrop(Player player) {
@@ -100,11 +140,42 @@ public class WeaponSystem {
     private void handlePickup(Player player) {
         if (!player.consumePickupRequest()) return;
         WeaponPickup p = findPickup(player.getX(), player.getY());
-        if (p == null) {
-            notifyRejected("Tidak ada senjata di dekat kaki.");
+        SupplyPickup sp = findSupply(player.getX(), player.getY());
+        if (p == null && sp == null) {
+            notifyRejected("Tidak ada barang di dekat kaki.");
             return;
         }
-        pickup(player, p);
+        if (sp != null && (p == null || sp.distance2(player.getX(), player.getY()) < p.distance2(player.getX(), player.getY()))) {
+            useSupply(player, sp);
+        } else {
+            pickup(player, p);
+        }
+    }
+
+    // [W5 Iqbal] pakai rompi / P3K / kotak peluru
+    public boolean useSupply(Player player, SupplyPickup p) {
+        if (!supplies.contains(p, true)) return false;
+        String reason = p.getSupply().applyTo(player, p.getAmount());
+        if (reason != null) {
+            notifyRejected(reason);
+            return false;
+        }
+        supplies.removeValue(p, true);
+        for (int i = 0; i < listeners.size; i++) listeners.get(i).onSupplyUsed(p);
+        return true;
+    }
+
+    public SupplyPickup findSupply(float x, float y) {
+        SupplyPickup best = null;
+        float bestD = Constants.PICKUP_REACH * Constants.PICKUP_REACH;
+        for (SupplyPickup p : supplies) {
+            float d = p.distance2(x, y);
+            if (d <= bestD) {
+                bestD = d;
+                best = p;
+            }
+        }
+        return best;
     }
 
     public boolean pickup(Player player, WeaponPickup p) {
@@ -137,7 +208,9 @@ public class WeaponSystem {
 
     public String getPickupPrompt(Player player) {
         WeaponPickup p = findPickup(player.getX(), player.getY());
-        return p == null ? null : p.describeFor(player.getInventory());
+        if (p != null) return p.describeFor(player.getInventory());
+        SupplyPickup sp = findSupply(player.getX(), player.getY());
+        return sp == null ? null : sp.describe();
     }
 
     private void resolve(Attack a) {
@@ -150,7 +223,10 @@ public class WeaponSystem {
             }
             slashes.add(new Slash(a, tmp));
         } else {
-            projectiles.add(new Projectile(a, collision, region("bullet")));
+            // [W5 Iqbal] senapan: satu tembakan = beberapa peluru menyebar
+            for (int k = 0; k < a.getPellets(); k++) {
+                projectiles.add(new Projectile(a, collision, region("bullet"), a.lateralOf(k)));
+            }
         }
     }
 
@@ -169,6 +245,7 @@ public class WeaponSystem {
     }
 
     public void renderFloor(SpriteBatch batch) {
+        for (SupplyPickup p : supplies) p.render(batch);
         for (WeaponPickup p : floor) p.render(batch);
     }
 
@@ -195,6 +272,10 @@ public class WeaponSystem {
 
     public Array<WeaponPickup> getFloorItems() {
         return floor;
+    }
+
+    public Array<SupplyPickup> getSupplies() {
+        return supplies;
     }
 
     public Array<Projectile> getProjectiles() {

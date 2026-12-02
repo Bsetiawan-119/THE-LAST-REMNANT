@@ -1599,6 +1599,9 @@ def build_hub(m):
           props={"kind": "inspect", "dialogueId": "s2_pintu_masuk", "label": "Periksa pintu masuk"})
     m.obj("buku_terbuka", *at(12, 21), 32, 8,
           props={"kind": "inspect", "dialogueId": "s2_buku_terbuka", "label": "Baca buku yang terbuka"})
+    # [W5 Iqbal] linggis & P3K di aula (koordinat = tile tempat kaki berdiri)
+    m.obj("linggis_aula", *at(18, 20, 8), props={"kind": "weapon", "weaponId": "crowbar"})
+    m.obj("p3k_aula", *at(30, 7, 8), props={"kind": "supply", "supplyId": "medkit", "amount": "3"})
     # titik muncul gelombang Penghapus (dipakai saat Zentra keluar dari ruangan)
     for i, (x, y) in enumerate(((16, 5), (27, 5), (40, 9), (16, 23), (27, 22), (40, 26), (10, 29),
                                 (33, 30), (3, 15), (41, 15), (27, 10), (12, 17))):
@@ -1647,6 +1650,10 @@ def build_room(m, n):
         props.update(extra)
         m.obj(name, *A(x, y), w, h, props=props)
 
+    # [W5 Iqbal] senjata/perlengkapan; (x, y) = tile tempat kaki berdiri
+    def item(name, x, y, **props):
+        m.obj(name, *A(x, y - 1, 8), props=props)
+
     def scatter(k, kinds):
         for _ in range(k):
             x, y = random.randrange(1, W - 1), random.randrange(4, H - 2)
@@ -1671,6 +1678,7 @@ def build_room(m, n):
         inspect("catatan_pustakawan", 6, 5, 48, 16, "s2_r1_catatan", "Baca catatan di meja")
         inspect("jendela_lobi", 14, 3, 16, 8, "s2_r1_jendela", "Lihat jendela")
         m.obj("pistol_lobi", *A(10, 9, 8), props={"kind": "weapon", "weaponId": "pistol", "ammo": "6", "reserve": "0"})
+        item("peluru_lobi", 3, 9, kind="supply", supplyId="ammo_pistol", amount="6")
     elif n == 2:    # RUANG KORAN
         for x in (3, 4, 5, 10, 11, 12):
             G(x, 1, "news_board")
@@ -1686,6 +1694,8 @@ def build_room(m, n):
         scatter(14, ["paper_a", "paper_b", "paper_a", "ink"])
         for i, (x, y) in enumerate(tables):
             inspect(f"koran_{i + 1}", x, y, 32, 16, f"s2_r2_koran{i + 1}", "Baca koran di meja")
+        item("rompi_koran", 14, 9, kind="supply", supplyId="armor", amount="3")
+        item("peluru_koran", 1, 10, kind="supply", supplyId="ammo_pistol", amount="6")
         inspect("rak_arsip_koran", 7, 5, 32, 8, "s2_r2_rak", "Susun koran di rak arsip",
                 doneFlag="key_perak", doneText="Koran-koran sudah tersusun rapi. Kronologinya tidak bisa dibantah.")
     elif n == 3:    # RUANG REKAMAN
@@ -1698,6 +1708,8 @@ def build_room(m, n):
         D(3, 9, "candle"); L(3, 9); D(12, 9, "candle_floor"); L(12, 9, 3.5)
         O(8, 5, "chandelier"); L(8, 5, 3)
         scatter(8, ["paper_b", "books", "crack"])
+        item("kapak_rekaman", 13, 8, kind="weapon", weaponId="axe")
+        item("p3k_rekaman", 1, 6, kind="supply", supplyId="medkit", amount="3")
         inspect("label_kaset", 2, 3, 80, 8, "s2_r3_label", "Baca label kaset")
         inspect("pemutar_kaset", 7, 6, 32, 12, "s2_r3_kaset", "Putar kaset",
                 doneFlag="key_kuningan", doneText="Pita kaset terakhir sudah berhenti. Suaranya masih terngiang.")
@@ -1715,6 +1727,8 @@ def build_room(m, n):
         inspect("generator", 8, 5, 32, 8, "s2_r4_generator", "Pasang sekring generator",
                 doneFlag="key_besi", doneText="Generator berdengung pelan. Lampu-lampu masih menyala.")
         inspect("coretan_sekring", 12, 3, 16, 8, "s2_r4_coretan", "Baca coretan di dinding")
+        item("senapan_arsip", 10, 7, kind="weapon", weaponId="shotgun", ammo="2", reserve="4")
+        item("peluru_senapan_arsip", 1, 9, kind="supply", supplyId="ammo_shotgun", amount="4")
         inspect("map_protokol", 4, 7, 32, 16, "s2_r4_protokol", "Baca map Protokol Darurat", requiresFlag="key_besi")
     elif n == 5:    # RUANG KERJA DR. ZENTRA ARSANA
         G(2, 1, "coat"); G(2, 2, "panel")
@@ -1741,7 +1755,8 @@ def build_room(m, n):
             "dialogueId": "s2_r5_brankas", "label": "Periksa kotak berlambang panah",
             "title": "KOTAK BERKUNCI", "sprite": "puzzle_box", "openSprite": "puzzle_box_open",
             "doneText": "Kotaknya sudah terbuka. Yang tersisa hanya bantalan beludru berbentuk akar."})
-        m.obj("loker_peluru", *A(12, 4, 8), props={"kind": "weapon", "weaponId": "pistol", "ammo": "0", "reserve": "12"})
+        m.obj("loker_peluru", *A(12, 4, 8), props={"kind": "supply", "supplyId": "ammo_pistol", "amount": "12"})
+        item("peluru_senapan_kerja", 14, 9, kind="supply", supplyId="ammo_shotgun", amount="4")
     elif n == 6:    # LIFT AKAR
         for x in range(5, 11):
             D(x, 3, "lift_rail")
@@ -1760,6 +1775,10 @@ def build_room(m, n):
         for x in range(1, 15, 2):
             O(x, 3, "hang_root")
         inspect("panel_lift", 9, 4, 16, 8, "s2_r6_lift", "Masukkan kartu & turunkan lift")
+        # [W5 Iqbal] bekal terakhir sebelum turun ke Jantung Kalpataru
+        item("rompi_lift", 12, 8, kind="supply", supplyId="armor", amount="3")
+        item("p3k_lift", 13, 9, kind="supply", supplyId="medkit", amount="3")
+        item("peluru_lift", 1, 9, kind="supply", supplyId="ammo_pistol", amount="12")
         inspect("jantung_akar", 2, 5, 32, 16, "s2_r6_akar", "Sentuh akar yang berdenyut")
 
     # ---- pintu: aula <-> ruangan
@@ -1890,6 +1909,11 @@ def render_preview(m, tiles, extras=True):
             k = props.get("kind")
             if k == "puzzle":
                 img.alpha_composite(box, (x, y - 6))
+            elif k in ("weapon", "supply"):          # [W5 Iqbal] senjata & perlengkapan di pratinjau
+                key = "weapon_" + props["weaponId"] if k == "weapon" else "supply_" + props["supplyId"]
+                path = out("sprites", key + ".png")
+                if os.path.exists(path):
+                    img.alpha_composite(Image.open(path).convert("RGBA"), (x, y))
             elif k == "spawn" and pis is not None:
                 pass
         # contoh: beberapa Penghapus di aula (hanya di pratinjau)

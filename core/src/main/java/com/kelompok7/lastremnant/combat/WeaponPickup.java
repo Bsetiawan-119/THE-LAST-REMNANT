@@ -67,7 +67,10 @@ public class WeaponPickup extends Entity implements Interactable {
 
     public String describeFor(Inventory inv) {
         String name = weapon.getDisplayName().toLowerCase();
-        if (inv.has(weapon.getId())) return "Ambil peluru " + name;
+        if (inv.has(weapon.getId())) {
+            // [W5 Iqbal] senjata jarak dekat kembar tidak punya peluru untuk digabung
+            return weapon instanceof RangedWeapon ? "Ambil peluru " + name : "Sudah membawa " + name;
+        }
         if (inv.isFull()) {
             Weapon swap = inv.getActiveIndex() == Inventory.KNIFE_SLOT ? inv.getSlot(1) : inv.getActive();
             return "Tukar " + swap.getDisplayName().toLowerCase() + " dengan " + name;

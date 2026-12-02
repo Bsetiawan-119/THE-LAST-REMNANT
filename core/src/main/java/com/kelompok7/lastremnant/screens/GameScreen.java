@@ -38,6 +38,8 @@ import com.kelompok7.lastremnant.combat.Inventory;
 import com.kelompok7.lastremnant.combat.InventoryListener;
 import com.kelompok7.lastremnant.combat.PickupResult;
 import com.kelompok7.lastremnant.combat.RangedWeapon;
+import com.kelompok7.lastremnant.combat.Supply;
+import com.kelompok7.lastremnant.combat.SupplyPickup;
 import com.kelompok7.lastremnant.combat.TargetDummy;
 import com.kelompok7.lastremnant.combat.Weapon;
 import com.kelompok7.lastremnant.combat.WeaponPickup;
@@ -77,6 +79,7 @@ import com.kelompok7.lastremnant.story.CharacterInfo;
 import com.kelompok7.lastremnant.story.StoryManager;
 import com.kelompok7.lastremnant.ui.DialogueUI;
 import com.kelompok7.lastremnant.ui.Hud;
+import com.kelompok7.lastremnant.ui.WeaponHud;
 import com.kelompok7.lastremnant.ui.JournalUI;
 import com.kelompok7.lastremnant.ui.PuzzleUI;
 import com.kelompok7.lastremnant.ui.UiStyles;
@@ -119,6 +122,9 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     private final UiStyles styles;
     private final Hud hud;
+    private final WeaponHud weaponHud;
+    private int lastHp;
+    private int lastArmor;
     private final DialogueUI dialogueUI;
     private final JournalUI journalUI;
     private final PuzzleUI puzzleUI;
@@ -192,6 +198,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         checkpoint = new CheckpointFacade(game.getSaveStore(), story, device, journal, player, weapons);
         // iwan: [CHECKPOINT] kalau layar dibuka dari simpanan, pulihkan kondisi game dari checkpoint
         checkpoint.restore(restoreData);
+        // [W5 Iqbal] rompi/P3K/peluru yang sudah dipakai sebelum checkpoint tidak muncul lagi
+        weapons.discardTakenSupplies(story::hasFlag);
         spawnEntities();
         createBoss();
 
@@ -204,6 +212,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         bossBar = new BossBar(uiStage, styles);
         bossBar.setPlayerHp(player.getHealth().getCurrent(), player.getHealth().getMaximum());
         hud = new Hud(uiStage, styles, device, journal);
+        weaponHud = new WeaponHud(uiStage, styles, assets::region, player.getInventory(), player.getHealth());
         sceneImage = new Image();
         sceneImage.setFillParent(true);
         sceneImage.setTouchable(Touchable.disabled);
@@ -229,6 +238,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         weapons.addListener(this);
         player.getInventory().addListener(this);
         player.getHealth().addListener(this);
+        lastHp = player.getHealth().getCurrent();
+        lastArmor = player.getHealth().getArmor();
     }
 
     private World.Spawn bossSpawn;
@@ -605,6 +616,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
         stateManager.update(delta);
         hud.update(delta);
+        weaponHud.setVisible(!leaving && stateManager.isCurrent(ExplorationState.class));
+        weaponHud.update(delta);
 
         ScreenUtils.clear(0.06f, 0.05f, 0.09f, 1f);
         viewport.apply();
@@ -720,6 +733,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         candidates.clear();
         candidates.addAll(interactables);
         for (WeaponPickup wp : weapons.getFloorItems()) candidates.add(wp);
+        for (SupplyPickup sp : weapons.getSupplies()) candidates.add(sp);
         for (Interactable it : candidates) {
             if (!it.canInteract()) continue;
             Rectangle b = it.getInteractBounds();
@@ -990,7 +1004,16 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     @Override
     public void onHealthChanged(Health health) {
-        hud.showToast("HP Zentra " + health.getCurrent() + "/" + health.getMaximum());
+        // [W5 Iqbal] darah & rompi sudah tampil di panel senjata; di sini cukup suara + toast rompi robek
+        boolean hurt = health.getCurrent() < lastHp || health.getArmor() < lastArmor;
+        if (hurt && health.getLastAbsorbed() > 0) {
+            assets.play("armor", 0.6f, 0.7f);
+            if (health.getArmor() == 0) hud.showToast("Rompi Zentra robek!");
+        } else if (hurt) {
+            assets.play("hurt", 0.7f, MathUtils.random(0.95f, 1.05f));
+        }
+        lastHp = health.getCurrent();
+        lastArmor = health.getArmor();
         if (bossBar != null) bossBar.setPlayerHp(health.getCurrent(), health.getMaximum());
         // iwan: [CHECKPOINT] darah MC habis: kembali ke checkpoint
         if (!health.isAlive()) respawn();
@@ -1000,6 +1023,8 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
     public void onAttack(Attack attack) {
         if (attack.getKind() == Attack.Kind.MELEE) {
             assets.play("slash", 0.6f, MathUtils.random(0.9f, 1.1f));
+        } else if (com.kelompok7.lastremnant.combat.Shotgun.ID.equals(attack.getWeaponId())) {
+            assets.play("shotgun", 0.8f, MathUtils.random(0.95f, 1.05f));
         } else {
             assets.play("shot", 0.7f, MathUtils.random(0.95f, 1.05f));
         }
@@ -1017,13 +1042,35 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
             hud.showToast("Peluru " + weapon.getDisplayName().toLowerCase() + " ditambahkan.");
         } else if (!combatHintShown) {
             combatHintShown = true;
-            hud.showToast("K serang  -  R isi ulang  -  Q / 1-3 ganti  -  G buang");
+            hud.showToast("K serang  -  R isi ulang  -  Q / roda / 1-3 ganti  -  G buang");
         }
     }
 
     @Override
     public void onDropped(Weapon weapon) {
         assets.play("select", 0.5f, 0.6f);
+        hud.showToast(weapon.getDisplayName() + " dibuang.");
+    }
+
+    // [W5 Iqbal] rompi / P3K / kotak peluru dipakai
+    @Override
+    public void onSupplyUsed(SupplyPickup p) {
+        if (p.getTakenFlag() != null) story.setFlag(p.getTakenFlag());
+        Supply s = p.getSupply();
+        switch (s) {
+            case ARMOR:
+                assets.play("armor", 0.8f, 1f);
+                hud.showToast("Rompi dipakai. Rompi " + player.getHealth().getArmor() + "/" + player.getHealth().getMaxArmor());
+                break;
+            case MEDKIT:
+                assets.play("heal", 0.8f, 1f);
+                hud.showToast("Luka dibalut. Darah " + player.getHealth().getCurrent() + "/" + player.getHealth().getMaximum());
+                break;
+            default:
+                assets.play("pickup", 0.8f, 0.85f);
+                hud.showToast("+" + p.getAmount() + " " + s.getDisplayName().toLowerCase());
+                break;
+        }
     }
 
     @Override

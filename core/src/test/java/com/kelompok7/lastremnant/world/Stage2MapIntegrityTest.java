@@ -10,6 +10,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ObjectMap;
 import com.badlogic.gdx.utils.XmlReader;
+import com.kelompok7.lastremnant.combat.Supply;
 import com.kelompok7.lastremnant.combat.WeaponFactory;
 import com.kelompok7.lastremnant.dialogue.DialogueRepository;
 import com.kelompok7.lastremnant.puzzle.DialLock;
@@ -185,6 +186,9 @@ public class Stage2MapIntegrityTest {
                 case "weapon":
                     assertTrue(o.name + ": weaponId tidak dikenal", WeaponFactory.isKnown(o.props.get("weaponId")));
                     break;
+                case "supply":
+                    assertTrue(o.name + ": supplyId tidak dikenal", Supply.isKnown(o.props.get("supplyId")));
+                    break;
                 case "warp":
                     assertNotNull(o.name + ": target warp tidak ada", find(o.props.get("target")));
                     break;
@@ -205,6 +209,32 @@ public class Stage2MapIntegrityTest {
         }
     }
 
+    // [W5 Iqbal] senjata & perlengkapan perpustakaan: lengkap, dan semuanya bisa dicapai setelah semua kunci
+    @Test
+    public void senjataDanPerlengkapanPerpustakaanTerjangkau() {
+        Set<String> weaponIds = new HashSet<>();
+        Set<String> supplyIds = new HashSet<>();
+        boolean[][] reach = flood(first("player"), grid(), new HashSet<>(Arrays.asList(KEYS)));
+        for (Obj o : objects) {
+            if ("weapon".equals(o.kind)) weaponIds.add(o.props.get("weaponId"));
+            else if ("supply".equals(o.kind)) supplyIds.add(o.props.get("supplyId"));
+            else continue;
+            assertReachable(reach, o, o.name);
+        }
+        for (String id : new String[]{"pistol", "crowbar", "axe", "shotgun"}) {
+            assertTrue("senjata " + id + " belum ada di perpustakaan", weaponIds.contains(id));
+        }
+        for (Supply s : Supply.values()) {
+            assertTrue("perlengkapan " + s.getId() + " belum ada di perpustakaan", supplyIds.contains(s.getId()));
+        }
+    }
+
+    @Test
+    public void linggisBisaDiambilSebelumKunciPertama() {
+        boolean[][] reach = flood(first("player"), grid(), new HashSet<>());
+        assertReachable(reach, find("linggis_aula"), "linggis_aula");
+    }
+
     @Test
     public void jawabanKotakRuangKerjaSesuaiNaskah() {
         DialLock lock = DialLock.parse(find("kotak_panah").props.get("answer"));
@@ -219,7 +249,7 @@ public class Stage2MapIntegrityTest {
         boolean[][] blocked = grid();
         for (Obj o : objects) {
             switch (o.kind) {
-                case "player": case "marker": case "weapon": case "spawn": case "checkpoint":
+                case "player": case "marker": case "weapon": case "supply": case "spawn": case "checkpoint":
                     assertFalse(o.name + " berada di dalam tembok (tile " + o.footTileX() + "," + o.footTileY() + ")",
                             blocked[o.footTileY()][o.footTileX()]);
                     break;

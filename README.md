@@ -60,10 +60,10 @@ Menjalankan dari IDE: panel Gradle → `lwjgl3 → Tasks → application → run
 | E / Spasi / Enter | Bicara, periksa, lanjut dialog |
 | W/S lalu E, atau 1–4, atau klik | Pilih jawaban dialog |
 | J / Tab | Buka/tutup jurnal |
-| K | Serang (pisau = sabet, pistol = tembak) |
-| R | Isi ulang pistol |
-| Q / 1–3 | Senjata berikutnya / pilih slot (1 = pisau) |
-| E atau F | Ambil senjata di lantai |
+| K | Serang (pisau/linggis/kapak = sabet, pistol/senapan = tembak) |
+| R | Isi ulang pistol / senapan |
+| Q atau X / Z / roda mouse / 1–3 | Senjata berikutnya / sebelumnya / pilih slot (1 = pisau) |
+| E atau F | Ambil senjata, rompi, P3K, atau kotak peluru di lantai (slot penuh = senjata ditukar) |
 | G | Buang senjata di tangan (pisau tidak bisa) |
 | F5 | Simpan manual |
 | Kotak berlambang: A/D, E/klik, 1–3, R, Esc | Pilih lambang, putar, putar langsung, **ulang (semua ke atas)**, tutup |

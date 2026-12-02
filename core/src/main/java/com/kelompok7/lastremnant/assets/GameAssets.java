@@ -24,7 +24,11 @@ public class GameAssets implements Disposable {
             "penghapus", "puzzle_box", "puzzle_box_open",
             "exitium", "exitium_kecil", "exitium_kecil_hit", "obj_cocoon", "obj_cocoon_z01", "obj_cocoon_z02",
             "fx_root", "fx_warning", "fx_note", "fx_cotton", "fx_hit", "fx_light_cone",
-            "wpn_flashlight", "wpn_flashlight_held", "kunci_kalpataru", "amulet_rindu"
+            "wpn_flashlight", "wpn_flashlight_held", "kunci_kalpataru", "amulet_rindu",
+
+            // [W5 Iqbal] senjata & perlengkapan perpustakaan
+            "weapon_crowbar", "weapon_axe", "weapon_shotgun",
+            "supply_armor", "supply_medkit", "supply_ammo_pistol", "supply_ammo_shotgun"
     };
     private static final String[] BACKGROUNDS = {
             "ending_a", "ending_b", "ending_c", "bg_wake", "bg_kalpataru",
@@ -44,7 +48,8 @@ public class GameAssets implements Disposable {
     };
     private static final String[] SFX = {"blip", "select", "confirm", "scan", "journal",
             "slash", "shot", "reload", "pickup", "empty",
-            "dial", "unlock", "rustle"};
+            "dial", "unlock", "rustle",
+            "shotgun", "armor", "heal", "hurt"};
     private static final String FONT = "fonts/font.fnt";
 
     private final AssetManager manager = new AssetManager();

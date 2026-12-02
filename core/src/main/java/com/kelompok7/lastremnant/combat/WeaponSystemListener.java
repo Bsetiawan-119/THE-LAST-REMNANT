@@ -15,4 +15,8 @@ public interface WeaponSystemListener {
 
     default void onActionRejected(String reason) {
     }
+
+    // [W5 Iqbal] rompi / P3K / kotak peluru dipakai
+    default void onSupplyUsed(SupplyPickup supply) {
+    }
 }
