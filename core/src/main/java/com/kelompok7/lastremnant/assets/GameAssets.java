@@ -32,7 +32,7 @@ public class GameAssets implements Disposable {
     };
     private static final String[] BACKGROUNDS = {
             "ending_a", "ending_b", "ending_c", "bg_wake", "bg_kalpataru",
-            "bg_city_ruin", "bg_library"
+            "bg_city_ruin"
     };
     private static final String[] PORTRAITS = {
             "exitium", "kruk_fused", "kalpataru", "zentra_awake", "kruk", "sari", "zentra",

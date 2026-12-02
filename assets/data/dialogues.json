@@ -781,15 +781,6 @@
         },
         {
           "id": "n",
-          "speaker": "narrator",
-          "text": "Menghindari sorot lampu Boneka di reruntuhan jalan, langkahnya berhenti di depan gedung Perpustakaan Arsip Kota.",
-          "next": "o",
-          "actions": [
-            "scene:bg_library"
-          ]
-        },
-        {
-          "id": "o",
           "speaker": "zentra",
           "text": "Amulet kedua ada di dalam sini... dan semua jawaban tentang Kruk.",
           "actions": [
