@@ -3,6 +3,7 @@ package com.kelompok7.lastremnant.assets;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -67,6 +68,9 @@ public class GameAssets implements Disposable {
     // iwan: [COSTUM] kostum Zentra yang sedang dipakai: "zentra" dan "portrait_zentra" diarahkan ke sini
     private Costume costume = Costume.DEFAULT;
     private float sfxVolume = 0.7f;
+    private Music music;
+    private String musicName;
+    private float musicVolume = 0.5f;
 
     public void loadAll() {
         for (String s : SPRITES) queueTexture(s, "sprites/" + s + ".png");
@@ -178,8 +182,47 @@ public class GameAssets implements Disposable {
         sfxVolume = Math.max(0f, Math.min(1f, v));
     }
 
+    public void playMusic(String name) {
+        if (name == null) { stopMusic(); return; }
+        if (name.equals(musicName) && music != null) return; // lagu sama: biarkan lanjut
+        stopMusic();
+
+        String p = null;
+        for (String ext : new String[]{".mp3", ".ogg", ".wav"}) {
+            if (Gdx.files.internal("music/" + name + ext).exists()) {
+                p = "music/" + name + ext;
+                break;
+            }
+        }
+        if (p == null) {
+            Gdx.app.error("GameAssets", "Musik tidak ada: music/" + name);
+            return;
+        }
+
+        music = Gdx.audio.newMusic(Gdx.files.internal(p));
+        music.setLooping(true);
+        music.setVolume(musicVolume);
+        music.play();
+        musicName = name;
+    }
+
+    public void stopMusic() {
+        if (music != null) {
+            music.stop();
+            music.dispose();
+            music = null;
+        }
+        musicName = null;
+    }
+
+    public void setMusicVolume(float v) {
+        musicVolume = Math.max(0f, Math.min(1f, v));
+        if (music != null) music.setVolume(musicVolume);
+    }
+
     @Override
     public void dispose() {
+        stopMusic();
         manager.dispose();
     }
 }

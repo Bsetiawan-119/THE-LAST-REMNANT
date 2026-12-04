@@ -27,6 +27,10 @@ public enum Supply {
         return null;
     }
 
+    public static boolean isKnown(String id) {
+        return fromId(id) != null;
+    }
+
     /** Pakai perlengkapan ke pemain. Mengembalikan null kalau berhasil, atau alasan kalau ditolak. */
     public String applyTo(Player player, int amount) {
         if (player == null) return "Tidak ada pemain.";

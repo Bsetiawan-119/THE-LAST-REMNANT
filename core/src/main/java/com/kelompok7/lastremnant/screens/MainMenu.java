@@ -294,6 +294,7 @@ public class MainMenu extends ScreenAdapter {
 
     @Override
     public void show() {
+        assets.playMusic("menu");
         InputMultiplexer mux = new InputMultiplexer(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {

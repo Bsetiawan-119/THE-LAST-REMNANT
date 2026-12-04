@@ -411,6 +411,15 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
         String pending = game.takePendingDialogue();
         if (pending != null && dialogues.has(pending)) startDialogue(pending, null);
         if (boss != null && boss.getPhase() != SangExitium.Phase.DORMANT) showBossBar();
+        assets.playMusic(musicForStage());
+    }
+
+    private String musicForStage() {
+        if (boss != null && boss.getPhase() != SangExitium.Phase.DORMANT) return "boss";
+        if (Constants.TEST_MAP.equals(mapPath)) return "intro";
+        if (Constants.STAGE2_MAP.equals(mapPath)) return "stage2";
+        if ("maps/jantung_kalpataru.tmx".equals(mapPath)) return "stage3";
+        return "stage1";
     }
 
     private void createBoss() {
@@ -448,6 +457,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     @Override
     public void onBossPhaseChanged(SangExitium b, SangExitium.Phase phase) {
+        assets.playMusic("boss");
         showBossBar();
         hud.showToast("Sang Exitium - " + phase.getTitle());
         if (phase == SangExitium.Phase.SESAL) {
@@ -477,6 +487,7 @@ public class GameScreen extends ScreenAdapter implements InteractionContext, Dia
 
     @Override
     public void onBossDefeated(SangExitium b) {
+        assets.playMusic("stage3");
         bossBar.hide();
         flashlight.take();
         burst(b.getX(), b.getY(), "fx_hit", 16, 0.08f);

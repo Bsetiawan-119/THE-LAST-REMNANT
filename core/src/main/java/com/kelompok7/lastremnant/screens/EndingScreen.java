@@ -181,6 +181,7 @@ public class EndingScreen extends ScreenAdapter {
 
     @Override
     public void show() {
+        assets.playMusic("ending_" + endingId);
         InputMultiplexer mux = new InputMultiplexer(new InputAdapter() {
             @Override
             public boolean keyDown(int keycode) {
