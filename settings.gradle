@@ -1,2 +1,14 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { url = 'https://teavm.org/maven/repository/' }
+    }
+    plugins {
+        // Versi diatur di gradle.properties (gdxTeaVMVersion)
+        id 'com.github.xpenatan.gdx-teavm' version "${gdxTeaVMVersion}"
+    }
+}
+
 rootProject.name = 'the-last-remnant'
-include 'core', 'lwjgl3'
+include 'core', 'lwjgl3', 'teavm'

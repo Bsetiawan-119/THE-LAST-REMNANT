@@ -1,15 +1,15 @@
 {
   "_info": "Data tokoh. PJ: Carlos (Dialogue & story). 'dialogues' dicek dari atas ke bawah; yang pertama lolos syarat 'if' dipakai.",
   "characters": [
-    { "id": "zentra",        "name": "Zentra",          "sprite": "zentra",      "voice": 1.0 },
-    { "id": "zentra_mask", "name": "Pria Bertopeng",  "sprite": "zentra_mask", "voice": 0.92 },
+    { "id": "zentra",        "name": "Zentra",          "sprite": "zentra",      "portrait": "portrait_zentra",      "voice": 1.0 },
+    { "id": "zentra_mask", "name": "Pria Bertopeng",  "sprite": "zentra_mask", "portrait": "portrait_zentra_mask", "voice": 0.92 },
     { "id": "exitium",     "name": "Sang Exitium",    "portrait": "portrait_exitium", "voice": 0.6, "style": "system" },
-    { "id": "kruk",        "name": "Kruk",            "sprite": "kruk",        "voice": 1.32 },
+    { "id": "kruk",        "name": "Kruk",            "sprite": "kruk",        "portrait": "portrait_kruk",        "voice": 1.32 },
     { "id": "kruk_fused",  "name": "Kruk",            "portrait": "portrait_kruk_fused", "voice": 1.2 },
     { "id": "warga",       "name": "Warga",           "voice": 0.88,           "style": "echo" },
     { "id": "kalpataru",   "name": "Kalpataru",       "portrait": "portrait_kalpataru", "voice": 0.65, "style": "system" },
     {
-      "id": "sari", "name": "Bu Sari", "sprite": "sari", "voice": 1.18,
+      "id": "sari", "name": "Bu Sari", "sprite": "sari", "portrait": "portrait_sari", "voice": 1.18,
       "dialogues": [
         { "if": "w2_done",                                      "id": "sari_done" },
         { "if": "scanned_kite,scanned_photo,scanned_radio",     "id": "sari_photo" },
@@ -19,7 +19,7 @@
       ]
     },
     {
-      "id": "darto", "name": "Pak Darto", "sprite": "darto", "voice": 0.78,
+      "id": "darto", "name": "Pak Darto", "sprite": "darto", "portrait": "portrait_darto", "voice": 0.78,
       "dialogues": [
         { "if": "scanned_radio",  "id": "darto_radio" },
         { "if": "has_remnant",    "id": "darto_after" },

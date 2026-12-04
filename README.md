@@ -5,7 +5,7 @@
 Game naratif-puzzle 2D pixel art berbasis **Java 17+ / LibGDX 1.13.1**.  
 Final Project Pemrograman Berorientasi Objek, **Kelompok 7**.
 
-zentra, kurir di Depok Selatan, mengantar paket tanpa pengirim bertuliskan "Untuk yang masih ingat." Isinya **The Remnant**, perangkat yang bisa membaca memori dari benda-benda. Dari situ zentra sadar bahwa sistem bernama **Brown Teddy** memang menghapus kenangan yang menyakitkan, tetapi ikut menghapus bagian penting dari identitas manusia.
+Zentra, kurir di Depok Selatan, mengantar paket tanpa pengirim bertuliskan "Untuk yang masih ingat." Isinya **The Remnant**, perangkat yang bisa membaca memori dari benda-benda. Dari situ Zentra sadar bahwa sistem bernama **Brown Teddy** memang menghapus kenangan yang menyakitkan, tetapi ikut menghapus bagian penting dari identitas manusia.
 
 ![Area uji W2](docs/preview_test_area.png)
 
@@ -18,7 +18,7 @@ zentra, kurir di Depok Selatan, mengantar paket tanpa pengirim bertuliskan "Untu
 | W1 · 4–10 Nov | Setup repo, interface, naskah, player & collision | ✅ |
 | **W2 · 11–17 Nov** | **Sistem dialog, MemoryDevice + jurnal, MainMenu + GameScreen, integrasi + unit test** | ✅ **prototype playable** |
 | W3 · 18–24 Nov | World/peta kota, Puzzle + QuestManager, konten NPC, DialogueUI/JournalUI final | Iwan, Insan🔄 Weapon + Inventory, peta Kota Kepompong + ruang rahasia ✅ Carlos (Naskah + dialog Stage 1, adegan BANGUN, sprite/portrait Zentra, Boneka & Kruk) ✅ |
-| W4 · 25 Nov–1 Des | 3 fragmen memori, 2 ending, Pause & Ending screen | 🔄 **Stage 2 Perpustakaan Arsip** (6 ruangan, kotak panah, gelombang Penghapus) ✅ · ending & pause ⏳ |
+| W4 · 25 Nov–1 Des | 3 fragmen memori, 2 ending, Pause & Ending screen | 🔄 **Stage 2 Perpustakaan Arsip** + **Stage 3 & 3 Ending** + **Cutscene Kota/Perpustakaan & Potret 32×32** ✅ · pause & audio ⏳ |
 | W5 · 2–8 Des | Regression test, debugging, final release | ⏳ |
 
 **Isi prototype W2:** menu utama → intro → jalan-jalan dengan collision → bicara dengan Bu Sari (dialog bercabang) → antar paket ke Pak Darto → **The Remnant** aktif → pindai 3 benda (radio, foto, layangan) → kilas balik + entri jurnal → percakapan penutup dengan Bu Sari (akhir W2).
@@ -49,6 +49,41 @@ gradlew.bat lwjgl3:run
 ./gradlew lwjgl3:jar          # -> lwjgl3/build/libs/TheLastRemnant-0.2.0.jar
 ```
 
+### Akun, Profil & Kostum
+
+- **Pojok kanan atas menu awal** (hanya di menu, hilang saat sudah main):
+  - belum masuk → tombol **MASUK** + foto profil abu-abu
+  - sudah masuk → **username** + foto profil kostum + titik hijau (klik = buka Profil)
+- **MASUK / DAFTAR**: daftar pakai username + email + kata sandi; masuk pakai email + kata sandi.
+  Username disimpan di `user_metadata` Supabase (tidak perlu tabel baru).
+- **Profil** (menu PROFIL atau klik pojok kanan atas): info akun, **KELUAR AKUN** (ada tanya "yakin?" dulu),
+  dan lemari **Kostum Zentra**: kiri daftar kostum berbentuk foto profil, kanan pratinjau Zentra berjalan & berputar.
+  3 kostum: *Kurir Kota*, *Hoodie Malam*, *Jubah Kalpataru*. Kostum yang dipakai ikut berganti di dalam game & potret dialog.
+- Semua kode ganti baju ditandai komentar `// iwan: [COSTUM]` (cari saja tulisan itu).
+- Aset kostum dibuat ulang dengan `python3 tools/generate_costume_assets.py` (pratinjau: `docs/preview_kostum.png`).
+- Aset senjata/perlengkapan W5 (linggis, kapak, senapan, rompi, P3K, peluru + suaranya) dari `python3 tools/generate_w5_assets.py`.
+
+### Versi Web (main di browser) & deploy ke Vercel
+
+Modul `teavm` mengubah game jadi JavaScript memakai [gdx-teavm](https://github.com/xpenatan/gdx-teavm).
+
+```bash
+# 1. Tes di laptop -> buka http://localhost:8080 di browser
+./gradlew teavm:gdx_teavm_web_js_run
+
+# 2. Build versi web untuk di-upload
+./gradlew teavm:gdx_teavm_web_js_release_build
+#    hasil: teavm/build/dist/js/release   (berisi index.html + file JS + assets)
+
+# 3. Upload ke Vercel (sekali saja: npm i -g vercel  lalu  vercel login)
+vercel deploy teavm/build/dist/js/release --prod
+```
+
+Catatan web:
+- Save game & sesi login disimpan di storage browser (hilang kalau data situs di browser dihapus).
+- Isi `assets/data/supabase.json` terlihat publik di web; pakai **anon key saja** dan pastikan Row Level Security tabel `saves` aktif.
+- Tiap ada perubahan kode, ulangi langkah 2 dan 3.
+
 Di IntelliJ IDEA: **File → Open →** pilih folder proyek ini (Gradle akan ter-import otomatis).  
 Menjalankan dari IDE: panel Gradle → `lwjgl3 → Tasks → application → run`.
 
@@ -60,10 +95,10 @@ Menjalankan dari IDE: panel Gradle → `lwjgl3 → Tasks → application → run
 | E / Spasi / Enter | Bicara, periksa, lanjut dialog |
 | W/S lalu E, atau 1–4, atau klik | Pilih jawaban dialog |
 | J / Tab | Buka/tutup jurnal |
-| K | Serang (pisau = sabet, pistol = tembak) |
-| R | Isi ulang pistol |
-| Q / 1–3 | Senjata berikutnya / pilih slot (1 = pisau) |
-| E atau F | Ambil senjata di lantai |
+| K | Serang (pisau/linggis/kapak = sabet, pistol/senapan = tembak) |
+| R | Isi ulang pistol / senapan |
+| Q atau X / Z / roda mouse / 1–3 | Senjata berikutnya / sebelumnya / pilih slot (1 = pisau) |
+| E atau F | Ambil senjata, rompi, P3K, atau kotak peluru di lantai (slot penuh = senjata ditukar) |
 | G | Buang senjata di tangan (pisau tidak bisa) |
 | F5 | Simpan manual |
 | Kotak berlambang: A/D, E/klik, 1–3, R, Esc | Pilih lambang, putar, putar langsung, **ulang (semua ke atas)**, tutup |
@@ -141,9 +176,9 @@ Gambar boss: `sprites/exitium.png` (8 frame 96×96), `exitium_kecil(_hit)`, `obj
 
 | Fase | Sang Exitium | Cara menang |
 |---|---|---|
-| 1 Kenang | Akar menembus lantai (ada bayangan merah dulu) | Hancurkan 4 kepompong daya |
-| 2 Sesal | Bernyanyi: layar gelap, Zentra melambat, Boneka datang | Tembak inti saat bernyanyi (tembakan pertama: topeng pecah, wajah Kruk) |
-| 3 Rindu | Cangkang runtuh, wujud kecil cepat keluar, dunia mimpi 16.40 | Tahan **L** untuk menyorot senter Kruk sampai Exitium membeku, lalu tusuk dengan pisau (peluru tidak mempan) |
+| 1 Kenang | Dua akar muncul beruntun dengan peringatan posisi | Hancurkan 4 kepompong daya |
+| 2 Sesal | Bernyanyi: layar gelap, Zentra melambat, Boneka datang | Serang inti saat bernyanyi. Inti 12 HP dan menutup setelah 6 damage per nyanyian. |
+| 3 Rindu | Wujud kecil mengejar dan memanggil akar saat tidak dibekukan | Tahan **L** untuk menyorot senter Kruk sampai Exitium membeku, lalu tusuk dengan pisau (peluru tidak mempan). Jika baterai habis, lepas L dahulu dan tunggu baterai terisi. |
 
 Pilihan sebelum bertarung memberi flag `teguh` / `ragu` / `maaf`. Setelah menang: twist Z-01, lalu permintaan ke Kalpataru:
 **A Bangun**, **B Yang Terlupakan**, **C Mimpi Abadi** (hanya muncul bila `ragu`). Ending A punya adegan tambahan bila `maaf`.
@@ -167,8 +202,8 @@ Masuk otomatis setelah rekaman TV Stage 1 selesai (aksi dialog `stage:maps/perpu
 | V | Ruang Kerja Dr. Zentra Arsana | **kotak berlambang** (medali daun/akar/bunga berputar searah jarum jam): kiri 1×, tengah 3×, kanan 3× (petunjuk: catatan riset di pojok kiri bawah) | Amulet Sesal + `key_akar` + kilas balik |
 | VI | Lift Akar | panel lift | `stage2_done` → menuju Stage 3 |
 
-Setiap kali Zentra **keluar dari ruangan**, 5 Penghapus muncul di aula (gelombang lama diganti).
-Jumlah & jenis: properti peta `waveSize`, `waveEnemy`. Setiap kunci menyimpan checkpoint (aksi `checkpoint`).
+Tiga Penghapus berpatroli setelah intro selesai. Setiap kali Zentra **keluar dari ruangan**, hingga tujuh Penghapus menggantikan gelombang sebelumnya di aula.
+Jumlah & jenis: properti peta `initialWaveSize`, `waveSize`, `waveEnemy`. Setiap kunci menyimpan checkpoint (aksi `checkpoint`).
 `Stage2MapIntegrityTest` memastikan urutan kunci tidak bisa dilompati dan tiap ruangan bisa ditinggalkan.
 
 ### Peta Stage 1: Kota Kepompong (W3)

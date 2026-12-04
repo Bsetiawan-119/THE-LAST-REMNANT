@@ -26,7 +26,7 @@ import com.kelompok7.lastremnant.util.Constants;
 public class DialogueUI {
     private static final float PANEL_W = 600f;
     private static final float PANEL_H = 100f;
-    private static final float PORTRAIT_SCALE = 4f;
+    private static final float PORTRAIT_TARGET = 64f;
     private static final String HIDDEN = "[#00000000]";
 
     private final UiStyles st;
@@ -186,10 +186,12 @@ public class DialogueUI {
         nameTag.setVisible(hasName);
         nameLabel.setText(UiStyles.escape(who.getName()));
 
+        // iwan: [COSTUM] potret Zentra di dialog otomatis mengikuti kostum yang dipakai
         TextureRegion face = assets.portrait(who.getPortraitKey());
         if (face != null) {
             portrait.setDrawable(new TextureRegionDrawable(face));
-            portraitCell.size(face.getRegionWidth() * PORTRAIT_SCALE, face.getRegionHeight() * PORTRAIT_SCALE)
+            float scale = Math.max(1, Math.round(PORTRAIT_TARGET / face.getRegionHeight()));
+            portraitCell.size(face.getRegionWidth() * scale, face.getRegionHeight() * scale)
                     .padRight(14);
             portrait.setVisible(true);
         } else {

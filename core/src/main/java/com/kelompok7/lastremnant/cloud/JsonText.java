@@ -20,7 +20,13 @@ public final class JsonText {
                 case '\b': b.append("\\b"); break;
                 case '\f': b.append("\\f"); break;
                 default:
-                    if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
+                    if (c < 0x20) {
+                        // tanpa String.format supaya aman di browser
+                        String hex = Integer.toHexString(c);
+                        b.append("\\u");
+                        for (int p = hex.length(); p < 4; p++) b.append('0');
+                        b.append(hex);
+                    }
                     else b.append(c);
             }
         }

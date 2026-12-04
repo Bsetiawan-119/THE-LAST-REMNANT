@@ -35,13 +35,21 @@ public class AccountScreen extends ScreenAdapter {
     private final Label message;
     private final Array<Label> buttons = new Array<>();
     private final Image curtain;
+    private TextField usernameField;
     private TextField emailField;
     private TextField passwordField;
+    /** false = form MASUK, true = form DAFTAR */
+    private boolean registerMode;
     private boolean busy;
     private boolean leaving;
 
     public AccountScreen(LastRemnantGame game) {
+        this(game, false);
+    }
+
+    public AccountScreen(LastRemnantGame game, boolean registerMode) {
         this.game = game;
+        this.registerMode = registerMode;
         this.account = game.getAccount();
         this.st = new UiStyles(game.getAssets());
         this.stage = new Stage(new FitViewport(Constants.UI_WIDTH, Constants.UI_HEIGHT), game.getBatch());
@@ -59,15 +67,16 @@ public class AccountScreen extends ScreenAdapter {
     private void build() {
         root.clearChildren();
         buttons.clear();
+        usernameField = null;
         emailField = null;
         passwordField = null;
 
         Table box = new Table();
         box.setBackground(st.panel);
         box.pad(16, 22, 14, 22);
-        box.add(new Label("AKUN", st.warm)).left().row();
 
         if (!account.isCloudAvailable()) {
+            box.add(new Label("MASUK", st.warm)).left().row();
             Label info = new Label(UiStyles.escape("Simpanan online belum diatur. Isi url dan anonKey Supabase di "
                     + "assets/data/supabase.json (lihat docs/SUPABASE_SETUP.md), lalu jalankan ulang game."), st.body);
             info.setWrap(true);
@@ -76,53 +85,96 @@ public class AccountScreen extends ScreenAdapter {
             row.add(button("KEMBALI", this::back));
             box.add(row).left().padTop(14).row();
         } else if (account.isLoggedIn()) {
-            box.add(new Label(UiStyles.escape("Masuk sebagai " + account.getEmail()), st.body)).left().padTop(8).row();
-            Label info = new Label(UiStyles.escape("Setiap checkpoint otomatis tersimpan ke akun ini. Di laptop lain, "
-                    + "masuk dengan email yang sama lalu pilih LANJUTKAN."), st.dim);
-            info.setWrap(true);
-            box.add(info).width(420).left().padTop(6).row();
+            box.add(new Label("AKUN", st.warm)).left().row();
+            box.add(new Label(UiStyles.escape("Sudah masuk sebagai " + account.getUsername()), st.body)).left().padTop(8).row();
             Table row = new Table();
-            row.add(button("SINKRONKAN", this::syncNow)).padRight(10);
-            row.add(button("KELUAR AKUN", this::signOut)).padRight(10);
             row.add(button("KEMBALI", this::back));
             box.add(row).left().padTop(14).row();
         } else {
-            Label info = new Label(UiStyles.escape("Masuk supaya progres tersimpan online dan bisa dilanjutkan di laptop lain."), st.dim);
+            // tab MASUK | DAFTAR
+            Table tabs = new Table();
+            tabs.add(tab("MASUK", !registerMode, () -> switchMode(false))).padRight(16);
+            tabs.add(tab("DAFTAR", registerMode, () -> switchMode(true)));
+            box.add(tabs).left().row();
+
+            Label info = new Label(UiStyles.escape(registerMode
+                    ? "Buat akun baru. Username ini yang tampil di pojok kanan atas menu."
+                    : "Masuk supaya progres tersimpan online dan bisa dilanjutkan di laptop lain."), st.dim);
             info.setWrap(true);
-            box.add(info).width(420).left().padTop(6).row();
-            Drawable fieldBg = st.solid(UiStyles.CREAM);
-            fieldBg.setLeftWidth(6f);
-            fieldBg.setRightWidth(6f);
-            Drawable fieldFocus = st.solid(new Color(1f, 0.95f, 0.8f, 1f));
-            fieldFocus.setLeftWidth(6f);
-            fieldFocus.setRightWidth(6f);
-            Drawable cursor = st.solid(UiStyles.INK);
-            cursor.setMinWidth(2f);
-            TextField.TextFieldStyle fs = new TextField.TextFieldStyle(st.font, UiStyles.INK,
-                    cursor, st.solid(new Color(0.36f, 0.9f, 0.86f, 0.6f)), fieldBg);
-            fs.focusedBackground = fieldFocus;
-            fs.messageFontColor = new Color(0.45f, 0.42f, 0.5f, 1f);
-            fs.focusedFontColor = UiStyles.INK;
+            box.add(info).width(420).left().padTop(8).row();
+
+            TextField.TextFieldStyle fs = fieldStyle();
+            if (registerMode) {
+                usernameField = new TextField("", fs);
+                usernameField.setMessageText("contoh: 2506644753");
+                usernameField.setMaxLength(20);
+                box.add(new Label("Username", st.body)).left().padTop(10).row();
+                box.add(usernameField).width(420).height(26).left().padTop(2).row();
+            }
             emailField = new TextField("", fs);
-            emailField.setMessageText("email@contoh.com");
+            emailField.setMessageText("email@gmail.com");
             passwordField = new TextField("", fs);
             passwordField.setPasswordMode(true);
             passwordField.setPasswordCharacter('*');
             passwordField.setMessageText("minimal 6 karakter");
-            box.add(new Label("Email", st.body)).left().padTop(10).row();
+            box.add(new Label("Email", st.body)).left().padTop(registerMode ? 8 : 10).row();
             box.add(emailField).width(420).height(26).left().padTop(2).row();
             box.add(new Label("Kata sandi", st.body)).left().padTop(8).row();
             box.add(passwordField).width(420).height(26).left().padTop(2).row();
+
             Table row = new Table();
-            row.add(button("MASUK", this::signIn)).padRight(10);
-            row.add(button("DAFTAR", this::signUp)).padRight(10);
+            if (registerMode) row.add(button("DAFTAR", this::signUp)).padRight(14);
+            else row.add(button("MASUK", this::signIn)).padRight(14);
             row.add(button("KEMBALI", this::back));
             box.add(row).left().padTop(14).row();
-            box.add(new Label(UiStyles.escape("[Tab] pindah kolom   [Enter] masuk   [Esc] kembali"), st.dim)).left().padTop(8).row();
+            box.add(new Label(UiStyles.escape(registerMode
+                    ? "[Tab] pindah kolom   [Enter] daftar   [Esc] kembali"
+                    : "[Tab] pindah kolom   [Enter] masuk   [Esc] kembali"), st.dim)).left().padTop(8).row();
         }
         box.add(message).width(420).left().padTop(10);
         root.add(box);
-        if (emailField != null) stage.setKeyboardFocus(emailField);
+        TextField first = usernameField != null ? usernameField : emailField;
+        if (first != null) stage.setKeyboardFocus(first);
+    }
+
+    private TextField.TextFieldStyle fieldStyle() {
+        Drawable fieldBg = st.solid(UiStyles.CREAM);
+        fieldBg.setLeftWidth(6f);
+        fieldBg.setRightWidth(6f);
+        Drawable fieldFocus = st.solid(new Color(1f, 0.95f, 0.8f, 1f));
+        fieldFocus.setLeftWidth(6f);
+        fieldFocus.setRightWidth(6f);
+        Drawable cursor = st.solid(UiStyles.INK);
+        cursor.setMinWidth(2f);
+        TextField.TextFieldStyle fs = new TextField.TextFieldStyle(st.font, UiStyles.INK,
+                cursor, st.solid(new Color(0.36f, 0.9f, 0.86f, 0.6f)), fieldBg);
+        fs.focusedBackground = fieldFocus;
+        fs.messageFontColor = new Color(0.45f, 0.42f, 0.5f, 1f);
+        fs.focusedFontColor = UiStyles.INK;
+        return fs;
+    }
+
+    private Label tab(String text, boolean active, Runnable action) {
+        Label t = new Label(UiStyles.escape(active ? "[ " + text + " ]" : "  " + text + "  "), active ? st.warm : st.dim);
+        t.setFontScale(1.25f);
+        t.setTouchable(Touchable.enabled);
+        t.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (!busy && !leaving && !active) action.run();
+            }
+        });
+        return t;
+    }
+
+    private void switchMode(boolean register) {
+        if (registerMode == register) return;
+        String email = emailField != null ? emailField.getText() : "";
+        registerMode = register;
+        message.setText("");
+        build();
+        if (emailField != null) emailField.setText(email);
+        game.getAssets().play("select", 0.5f, 1f);
     }
 
     private Label button(String text, Runnable action) {
@@ -139,6 +191,21 @@ public class AccountScreen extends ScreenAdapter {
     }
 
     private boolean validInput() {
+        if (usernameField != null) {
+            String name = usernameField.getText().trim();
+            if (name.length() < 3) {
+                message.setText("Username minimal 3 karakter.");
+                return false;
+            }
+            for (int i = 0; i < name.length(); i++) {
+                char ch = name.charAt(i);
+                boolean okChar = Character.isLetterOrDigit(ch) || ch == '_' || ch == '.' || ch == '-';
+                if (!okChar) {
+                    message.setText("Username hanya boleh huruf, angka, titik, _ atau -.");
+                    return false;
+                }
+            }
+        }
         String email = emailField.getText().trim();
         if (!email.contains("@") || !email.contains(".")) {
             message.setText("Masukkan email yang benar.");
@@ -158,22 +225,8 @@ public class AccountScreen extends ScreenAdapter {
 
     private void signUp() {
         if (!validInput()) return;
-        run("Membuat akun...", cb -> account.signUp(emailField.getText(), passwordField.getText(), cb));
-    }
-
-    private void syncNow() {
-        busy = true;
-        message.setText("Menyinkronkan...");
-        account.sync(() -> {
-            busy = false;
-            message.setText(UiStyles.escape(account.getStatus()));
-        });
-    }
-
-    private void signOut() {
-        account.signOut();
-        build();
-        message.setText("Kamu sudah keluar. Progres sekarang hanya tersimpan di laptop ini.");
+        run("Membuat akun...", cb -> account.signUp(usernameField.getText(), emailField.getText(),
+                passwordField.getText(), cb));
     }
 
     private void run(String waiting, java.util.function.Consumer<CloudCallback<String>> call) {
@@ -183,8 +236,10 @@ public class AccountScreen extends ScreenAdapter {
             @Override
             public void onSuccess(String result) {
                 busy = false;
-                build();
                 message.setText(UiStyles.escape(result));
+                game.getAssets().play("confirm", 0.8f, 1f);
+                // berhasil masuk/daftar -> kembali ke menu, pojok kanan atas jadi username
+                back();
             }
 
             @Override
@@ -214,12 +269,13 @@ public class AccountScreen extends ScreenAdapter {
                         return true;
                     case Keys.ENTER:
                     case Keys.NUMPAD_ENTER:
-                        if (emailField != null) signIn();
+                        if (emailField != null) {
+                            if (registerMode) signUp();
+                            else signIn();
+                        }
                         return true;
                     case Keys.TAB:
-                        if (emailField != null) {
-                            stage.setKeyboardFocus(stage.getKeyboardFocus() == emailField ? passwordField : emailField);
-                        }
+                        if (emailField != null) focusNext();
                         return true;
                     default:
                         return false;
@@ -228,6 +284,15 @@ public class AccountScreen extends ScreenAdapter {
         }, stage);
         Gdx.input.setInputProcessor(mux);
         curtain.addAction(Actions.sequence(Actions.alpha(1f), Actions.fadeOut(0.4f)));
+    }
+
+    private void focusNext() {
+        Array<TextField> order = new Array<>();
+        if (usernameField != null) order.add(usernameField);
+        order.add(emailField);
+        order.add(passwordField);
+        int i = order.indexOf((TextField) (stage.getKeyboardFocus() instanceof TextField ? stage.getKeyboardFocus() : null), true);
+        stage.setKeyboardFocus(order.get((i + 1) % order.size));
     }
 
     @Override

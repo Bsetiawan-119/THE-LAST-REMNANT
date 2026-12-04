@@ -17,6 +17,11 @@ public class Projectile extends Entity {
     private boolean alive = true;
 
     public Projectile(Attack attack, CollisionSystem collision, TextureRegion sprite) {
+        this(attack, collision, sprite, 0f);
+    }
+
+    // [W5 Iqbal] lateral: kemiringan tegak lurus arah tembak (pecahan kecepatan), untuk sebaran senapan
+    public Projectile(Attack attack, CollisionSystem collision, TextureRegion sprite, float lateral) {
         super(0f, 0f, 1f, 1f);
         if (attack.getKind() != Attack.Kind.PROJECTILE) throw new IllegalArgumentException("bukan serangan proyektil");
         this.attack = attack;
@@ -24,8 +29,9 @@ public class Projectile extends Entity {
         this.sprite = sprite;
         attack.getArea(hitbox);
         position.set(hitbox.x + hitbox.width / 2f, hitbox.y);
-        vx = attack.getDirection().dx * attack.getSpeed();
-        vy = attack.getDirection().dy * attack.getSpeed();
+        float speed = attack.getSpeed();
+        vx = attack.getDirection().dx * speed + (attack.getDirection().dx == 0 ? lateral * speed : 0f);
+        vy = attack.getDirection().dy * speed + (attack.getDirection().dy == 0 ? lateral * speed : 0f);
     }
 
     @Override

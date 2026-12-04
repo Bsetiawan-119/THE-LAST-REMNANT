@@ -28,6 +28,17 @@ public class EnemyTest {
         assertEquals(Enemy.Behavior.PATROL, enemy.getBehavior());
     }
 
+    @Test public void penghapusMenempuhPatroliLebihJauhDariBoneka() {
+        Enemy penghapus = new Enemy(100, 100, player, collision, null, Enemy.Profile.PENGHAPUS);
+        for (int i = 0; i < 75; i++) {
+            enemy.update(0.02f);
+            penghapus.update(0.02f);
+        }
+        assertEquals(Enemy.Behavior.PATROL, penghapus.getBehavior());
+        assertTrue(penghapus.getX() > enemy.getX());
+        assertTrue(penghapus.getX() > 124f);
+    }
+
     @Test public void dindingMenghalangiKejarDanSerang() {
         walls.add(new Rectangle(110, 0, 16, 200));
         player.setPosition(140, 100);

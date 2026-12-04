@@ -48,6 +48,11 @@ public class AccountService {
         return isLoggedIn() ? session.email : null;
     }
 
+    /** Username yang tampil di pojok kanan atas menu (null kalau belum masuk). */
+    public String getUsername() {
+        return isLoggedIn() ? session.displayName() : null;
+    }
+
     public SaveStore getSaveStore() {
         return store;
     }
@@ -81,7 +86,7 @@ public class AccountService {
         client.signIn(email.trim(), password, new CloudCallback<Session>() {
             @Override public void onSuccess(Session s) {
                 login(s);
-                sync(() -> cb.onSuccess("Berhasil masuk sebagai " + s.email + "."));
+                sync(() -> cb.onSuccess("Berhasil masuk sebagai " + s.displayName() + "."));
             }
 
             @Override public void onError(String message) {
@@ -90,11 +95,11 @@ public class AccountService {
         });
     }
 
-    public void signUp(String email, String password, CloudCallback<String> cb) {
-        client.signUp(email.trim(), password, new CloudCallback<Session>() {
+    public void signUp(String username, String email, String password, CloudCallback<String> cb) {
+        client.signUp(username.trim(), email.trim(), password, new CloudCallback<Session>() {
             @Override public void onSuccess(Session s) {
                 login(s);
-                sync(() -> cb.onSuccess("Akun dibuat. Progres sekarang tersimpan ke akun " + s.email + "."));
+                sync(() -> cb.onSuccess("Akun dibuat. Selamat datang, " + s.displayName() + "!"));
             }
 
             @Override public void onError(String message) {
@@ -166,7 +171,7 @@ public class AccountService {
         session = s;
         writeSession(s);
         store = new CloudSaveStore(this, new LocalSaveStore("saves/" + safeDir(s.userId) + "/"));
-        status = "Masuk sebagai " + s.email;
+        status = "Masuk sebagai " + s.displayName();
         notifyChanged();
     }
 

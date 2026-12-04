@@ -75,6 +75,15 @@ public class Inventory {
         return false;
     }
 
+    // [W5 Iqbal] scroll mouse ke atas: ganti ke senjata sebelumnya
+    public boolean selectPrevious() {
+        for (int step = 1; step < slots.length; step++) {
+            int i = (activeIndex - step + slots.length) % slots.length;
+            if (slots[i] != null) return select(i);
+        }
+        return false;
+    }
+
     public PickupResult pickup(Weapon weapon) {
         if (weapon == null) throw new IllegalArgumentException("senjata null");
         if (indexOf(weapon) >= 0) return PickupResult.rejected();
@@ -151,6 +160,19 @@ public class Inventory {
 
     public boolean has(String weaponId) {
         return indexOfId(weaponId) >= 0;
+    }
+
+    // [W5 Iqbal] cari senjata yang dibawa berdasarkan id (null kalau tidak ada)
+    public Weapon find(String weaponId) {
+        int i = indexOfId(weaponId);
+        return i < 0 ? null : slots[i];
+    }
+
+    // [W5 Iqbal] kotak peluru: tambah cadangan lalu beri tahu HUD
+    public void addAmmo(RangedWeapon weapon, int amount) {
+        if (weapon == null || indexOf(weapon) < 0) throw new IllegalArgumentException("senjata tidak dibawa");
+        weapon.addReserve(amount);
+        notifyAmmo(weapon);
     }
 
     public boolean isFull() {

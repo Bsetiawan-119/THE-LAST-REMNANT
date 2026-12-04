@@ -10,6 +10,7 @@ import com.badlogic.gdx.Preferences;
 import com.kelompok7.lastremnant.cloud.AccountService;
 import com.kelompok7.lastremnant.cloud.SupabaseClient;
 import com.kelompok7.lastremnant.cloud.SupabaseConfig;
+import com.kelompok7.lastremnant.profile.Costume;
 import com.kelompok7.lastremnant.save.SaveStore;
 import com.kelompok7.lastremnant.screens.MainMenu;
 
@@ -25,6 +26,8 @@ public class LastRemnantGame extends Game {
         assets = new GameAssets();
         assets.loadAll();
         prefs = Gdx.app.getPreferences("TheLastRemnant");
+        // iwan: [COSTUM] pakai lagi kostum terakhir yang dipilih
+        assets.setCostume(Costume.fromId(prefs.getString("costume", Costume.DEFAULT.id)));
         SupabaseConfig config = SupabaseConfig.parse(assets.readData("supabase.json"));
         account = new AccountService(new SupabaseClient(config, r -> Gdx.app.postRunnable(r)));
         batch = new SpriteBatch();
@@ -93,6 +96,17 @@ public class LastRemnantGame extends Game {
         prefs.putBoolean("ending_" + endingId, true);
         if ("c".equals(endingId)) prefs.putBoolean("lastDream", true);
         else prefs.putBoolean("lastDream", false);
+        prefs.flush();
+    }
+
+    public Costume getCostume() {
+        return assets.getCostume();
+    }
+
+    // iwan: [COSTUM] pakai kostum baru dan simpan pilihannya (tetap terpakai saat game dibuka lagi)
+    public void setCostume(Costume costume) {
+        assets.setCostume(costume);
+        prefs.putString("costume", assets.getCostume().id);
         prefs.flush();
     }
 

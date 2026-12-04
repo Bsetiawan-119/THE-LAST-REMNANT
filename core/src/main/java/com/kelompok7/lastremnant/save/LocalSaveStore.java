@@ -1,5 +1,6 @@
 package com.kelompok7.lastremnant.save;
 
+import com.badlogic.gdx.Application;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
@@ -35,8 +36,14 @@ public class LocalSaveStore implements SaveStore {
     @Override
     // iwan: [CHECKPOINT] tulis simpanan jadi file JSON di folder saves/ (lewat file .tmp supaya tidak rusak)
     public void save(SaveSlot slot, SaveData data) {
+        String text = json.prettyPrint(data);
+        if (Gdx.app.getType() == Application.ApplicationType.WebGL) {
+            // Di browser, file "local" disimpan di storage browser; tulis langsung tanpa file .tmp.
+            file(slot).writeString(text, false, "UTF-8");
+            return;
+        }
         FileHandle tmp = Gdx.files.local(dir + slot.fileName + ".tmp");
-        tmp.writeString(json.prettyPrint(data), false, "UTF-8");
+        tmp.writeString(text, false, "UTF-8");
         tmp.moveTo(file(slot));
     }
 

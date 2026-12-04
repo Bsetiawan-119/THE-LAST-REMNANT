@@ -26,6 +26,9 @@ public class SangExitium extends Entity implements Damageable {
     public static final int SMALL_HP = 5;
     public static final float SPIKE_INTERVAL_1 = 1.9f;
     public static final float SPIKE_INTERVAL_2 = 3.2f;
+    public static final float SPIKE_INTERVAL_3 = 4.4f;
+    public static final float VOLLEY_GAP = 0.65f;
+    public static final int CORE_DAMAGE_PER_SONG = 6;
     public static final float IDLE_TIME = 3.0f;
     public static final float SING_TIME = 3.4f;
     public static final float STUN_TIME = 1.8f;
@@ -48,7 +51,7 @@ public class SangExitium extends Entity implements Damageable {
             }
 
             @Override void update(SangExitium b, float dt) {
-                b.tickSpikes(dt, SPIKE_INTERVAL_1);
+                b.tickSpikes(dt, SPIKE_INTERVAL_1, 2);
                 if (b.aliveCocoons() == 0) b.change(SESAL);
             }
 
@@ -59,21 +62,24 @@ public class SangExitium extends Entity implements Damageable {
         // iwan: [PUZZLE] boss fase 2: diam dan bernyanyi bergantian; inti hanya bisa ditembak saat bernyanyi
         SESAL("Fase 2: Sesal") {
             @Override void enter(SangExitium b) {
-                b.singing = false;
-                b.timer = IDLE_TIME;
+                b.closeCore();
                 b.spikeTimer = 2.0f;
-                b.listener.setBossSinging(false);
                 b.listener.onBossHint("Tunggu ia bernyanyi. Saat itu intinya terbuka: tembak!");
             }
 
             @Override void update(SangExitium b, float dt) {
                 b.timer -= dt;
-                if (!b.singing) b.tickSpikes(dt, SPIKE_INTERVAL_2);
+                if (!b.singing) b.tickSpikes(dt, SPIKE_INTERVAL_2, 1);
                 if (b.timer > 0f) return;
-                b.singing = !b.singing;
-                b.timer = b.singing ? SING_TIME : IDLE_TIME;
-                b.listener.setBossSinging(b.singing);
-                if (b.singing) b.listener.spawnMinions(MINIONS_PER_SONG);
+                if (b.singing) {
+                    b.closeCore();
+                } else {
+                    b.singing = true;
+                    b.timer = SING_TIME;
+                    b.songDamageLeft = CORE_DAMAGE_PER_SONG;
+                    b.listener.setBossSinging(true);
+                    b.listener.spawnMinions(MINIONS_PER_SONG);
+                }
             }
 
             @Override void hit(SangExitium b, int amount, Attack a) {
@@ -81,16 +87,20 @@ public class SangExitium extends Entity implements Damageable {
                     b.listener.onBossHint("Intinya tertutup.");
                     return;
                 }
-                b.coreHp = Math.max(0, b.coreHp - amount);
+                int damage = Math.min(Math.min(amount, b.songDamageLeft), b.coreHp);
+                b.coreHp -= damage;
+                b.songDamageLeft -= damage;
                 b.flash = 0.15f;
                 if (!b.maskBroken) {
                     b.maskBroken = true;
                     b.listener.onBossMaskBroken(b);
                 }
                 if (b.coreHp == 0) {
-                    b.singing = false;
-                    b.listener.setBossSinging(false);
+                    b.closeCore();
                     b.change(RINDU);
+                } else if (b.songDamageLeft == 0) {
+                    b.closeCore();
+                    b.listener.onBossHint("Inti menutup. Bertahan sampai nyanyian berikutnya.");
                 }
             }
         },
@@ -99,6 +109,7 @@ public class SangExitium extends Entity implements Damageable {
             @Override void enter(SangExitium b) {
                 b.singing = false;
                 b.stun = 0f;
+                b.spikeTimer = SPIKE_INTERVAL_3;
                 b.smallHp = SMALL_HP;
                 b.listener.onBossHint("Sorot dengan senter [tahan L] untuk membekukannya, lalu tusuk dengan pisau!");
             }
@@ -110,6 +121,7 @@ public class SangExitium extends Entity implements Damageable {
                     b.moving = false;
                     return;
                 }
+                b.tickSpikes(dt, SPIKE_INTERVAL_3, 1);
                 b.chase(dt);
                 if (b.contactCooldown <= 0f && b.hitbox.overlaps(b.player.getHitbox())) {
                     b.player.getHealth().damage(1);
@@ -171,6 +183,8 @@ public class SangExitium extends Entity implements Damageable {
     private Phase phase = Phase.DORMANT;
     private float timer;
     private float spikeTimer;
+    private int volleySpikesLeft;
+    private int songDamageLeft;
     private float stun;
     private float contactCooldown;
     private float flash;
@@ -194,30 +208,38 @@ public class SangExitium extends Entity implements Damageable {
         this.art = art;
         this.homeX = x;
         this.homeY = y;
-        this.maskBroken = flags.hasFlag(FLAG_MASK);
     }
 
     // iwan: [CHECKPOINT] saat hidup lagi, boss lanjut dari fase yang tersimpan di flag checkpoint
     Phase startPhase() {
-        if (flags.hasFlag(FLAG_PHASE3)) return Phase.RINDU;
-        if (flags.hasFlag(FLAG_PHASE2)) {
+        maskBroken = flags.hasFlag(FLAG_MASK);
+        if (flags.hasFlag(FLAG_PHASE2) || flags.hasFlag(FLAG_PHASE3)) {
             for (PowerCocoon c : cocoons) c.destroy();
-            return Phase.SESAL;
+            return flags.hasFlag(FLAG_PHASE3) ? Phase.RINDU : Phase.SESAL;
         }
         return Phase.KENANG;
     }
 
     void change(Phase next) {
         phase = next;
+        volleySpikesLeft = 0;
         next.enter(this);
         if (next != Phase.DEFEATED) listener.onBossPhaseChanged(this, next);
     }
 
-    private void tickSpikes(float dt, float interval) {
+    private void closeCore() {
+        singing = false;
+        timer = IDLE_TIME;
+        listener.setBossSinging(false);
+    }
+
+    private void tickSpikes(float dt, float interval, int volleySize) {
         spikeTimer -= dt;
         if (spikeTimer > 0f) return;
-        spikeTimer = interval;
+        if (volleySpikesLeft == 0) volleySpikesLeft = volleySize;
         listener.spawnRootSpike(player.getX(), player.getY());
+        volleySpikesLeft--;
+        spikeTimer = volleySpikesLeft > 0 ? VOLLEY_GAP : interval;
     }
 
     private void chase(float dt) {

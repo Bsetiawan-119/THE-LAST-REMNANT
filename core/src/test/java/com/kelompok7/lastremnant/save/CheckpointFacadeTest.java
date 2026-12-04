@@ -176,4 +176,24 @@ public class CheckpointFacadeTest {
         assertEquals(0, story.getFlagCount());
         assertEquals(Knife.ID, player.getInventory().getActive().getId());
     }
+
+    // [W5 Iqbal] senjata perpustakaan & rompi ikut ke Stage 3
+    @Test
+    public void senjataBaruDanRompiIkutKeStageBerikutnya() {
+        player.getInventory().pickup(new com.kelompok7.lastremnant.combat.Crowbar());
+        player.getInventory().pickup(new com.kelompok7.lastremnant.combat.Shotgun(1, 4));
+        player.getHealth().addArmor(3);
+        player.getHealth().damage(1);
+        SaveData next = facade.saveForNextStage("maps/jantung_kalpataru.tmx");
+        assertEquals(2, next.armor);
+
+        CheckpointFacade stage3 = freshScreen();
+        stage3.restore(next);
+        assertTrue(player.getInventory().has(com.kelompok7.lastremnant.combat.Crowbar.ID));
+        assertEquals(com.kelompok7.lastremnant.combat.Shotgun.ID, player.getInventory().getActive().getId());
+        RangedWeapon shotgun = (RangedWeapon) player.getInventory().getActive();
+        assertEquals(1, shotgun.getLoaded());
+        assertEquals(4, shotgun.getReserve());
+        assertEquals("rompi tersisa 2", 2, player.getHealth().getArmor());
+    }
 }

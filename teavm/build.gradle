@@ -1,0 +1,42 @@
+// Modul WEB: mengubah game (Java) jadi JavaScript supaya bisa dimainkan di browser.
+//   Tes lokal : ./gradlew teavm:gdx_teavm_web_js_run        -> buka http://localhost:8080
+//   Build web : ./gradlew teavm:gdx_teavm_web_js_release_build
+//   Hasil     : teavm/build/dist/js/release   (folder inilah yang di-upload ke Vercel)
+plugins {
+    id 'java'
+    id 'com.github.xpenatan.gdx-teavm'
+}
+
+eclipse.project.name = appName + '-teavm'
+
+dependencies {
+    implementation project(':core')
+    implementation "com.github.xpenatan.gdx-teavm:backend-web:$gdxTeaVMVersion"
+}
+
+gdxTeaVM {
+    assets.from(rootProject.files('assets'))
+
+    // libGDX Json membaca/menulis kelas game lewat reflection (save, data cerita, sesi login)
+    reflection.add('com.kelompok7.lastremnant**')
+
+    webDefaults {
+        mainClass.set('com.kelompok7.lastremnant.teavm.TeaVMLauncher')
+        htmlTitle.set('The Last Remnant')
+    }
+
+    // Untuk tes cepat di laptop (auto reload)
+    js {
+        devServer {
+            enabled.set(true)
+            autoBuild.set(true)
+            autoReload.set(true)
+        }
+    }
+
+    // Untuk di-upload ke Vercel
+    js('release') {
+        obfuscated.set(true)
+        serverPort.set(8180)
+    }
+}

@@ -57,7 +57,20 @@ public abstract class RangedWeapon extends Weapon {
         float hx = origin.x + facing.dx * 7f - BULLET_SIZE / 2f;
         float hy = origin.y + 7f + facing.dy * 5f - BULLET_SIZE / 2f;
         tmp.set(hx, hy, BULLET_SIZE, BULLET_SIZE);
+        if (getPellets() > 1) {
+            return Attack.spread(getId(), getDamage(), facing, tmp, projectileSpeed, projectileRange,
+                    getPellets(), getSpread());
+        }
         return Attack.projectile(getId(), getDamage(), facing, tmp, projectileSpeed, projectileRange);
+    }
+
+    // [W5 Iqbal] jumlah peluru per tembakan; senapan mengganti ini
+    public int getPellets() {
+        return 1;
+    }
+
+    public float getSpread() {
+        return 0f;
     }
 
     @Override

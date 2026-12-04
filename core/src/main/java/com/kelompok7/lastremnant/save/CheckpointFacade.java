@@ -84,6 +84,7 @@ public class CheckpointFacade {
         for (String amuletId : data.amulets) device.collectAmulet(Amulet.fromId(amuletId));
 
         restoreWeapons(data);
+        player.getHealth().restoreArmor(data.armor);
 
         if (!data.stageStart) {
             player.setPosition(data.x, data.y);
@@ -132,6 +133,7 @@ public class CheckpointFacade {
             data.weapons.add(ws);
         }
         data.activeWeaponId = inv.getActive().getId();
+        data.armor = player.getHealth().getArmor();
         return data;
     }
 

@@ -2,44 +2,44 @@ package com.kelompok7.lastremnant.cloud;
 
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Net;
+import com.badlogic.gdx.net.HttpRequestBuilder;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 
 public class SupabaseClient {
 
-    private static final Duration TIMEOUT = Duration.ofSeconds(12);
+    // Pakai Gdx.net (bukan java.net.http) supaya jalan di desktop DAN di browser (TeaVM).
+    private static final int TIMEOUT_MS = 12000;
 
     private final SupabaseConfig config;
     private final Executor callbackThread;
-    private final HttpClient http;
 
     public SupabaseClient(SupabaseConfig config, Executor callbackThread) {
         this.config = config;
         this.callbackThread = callbackThread;
-        this.http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
     }
 
     public boolean isEnabled() {
         return config.isEnabled();
     }
 
-    public void signUp(String email, String password, CloudCallback<Session> cb) {
-        String body = JsonText.object("email", JsonText.quote(email), "password", JsonText.quote(password));
+    public void signUp(String username, String email, String password, CloudCallback<Session> cb) {
+        // username disimpan di user_metadata Supabase (field "data" saat daftar)
+        String body = JsonText.object("email", JsonText.quote(email), "password", JsonText.quote(password),
+                "data", JsonText.object("username", JsonText.quote(username)));
         send(authRequest("/auth/v1/signup", body), (code, text) -> {
             JsonValue v = parse(text);
             if (code >= 300) return fail(cb, errorMessage(v, code));
             if (v == null || !v.has("access_token")) {
                 return fail(cb, "Akun dibuat. Buka email kamu dan klik link konfirmasi, lalu tekan MASUK.");
             }
-            return ok(cb, toSession(v, email));
+            Session s = toSession(v, email);
+            if (s.username == null) s.username = username;
+            return ok(cb, s);
         }, cb);
     }
 
@@ -57,23 +57,25 @@ public class SupabaseClient {
         send(authRequest("/auth/v1/token?grant_type=refresh_token", body), (code, text) -> {
             JsonValue v = parse(text);
             if (code >= 300 || v == null || !v.has("access_token")) return fail(cb, errorMessage(v, code));
-            return ok(cb, toSession(v, old.email));
+            Session s = toSession(v, old.email);
+            if (s.username == null) s.username = old.username;
+            return ok(cb, s);
         }, cb);
     }
 
     public void upsertSave(Session s, String slot, String data, long savedAt, CloudCallback<Void> cb) {
         String body = "[" + JsonText.object("user_id", JsonText.quote(s.userId), "slot", JsonText.quote(slot),
                 "data", JsonText.quote(data), "saved_at", Long.toString(savedAt)) + "]";
-        HttpRequest req = restRequest(s, "/rest/v1/saves?on_conflict=user_id,slot")
+        Net.HttpRequest req = restRequest(s, Net.HttpMethods.POST, "/rest/v1/saves?on_conflict=user_id,slot")
                 .header("Prefer", "resolution=merge-duplicates,return=minimal")
-                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                .content(body)
                 .build();
         send(req, (code, text) -> code >= 300 ? fail(cb, errorMessage(parse(text), code)) : ok(cb, null), cb);
     }
 
     public void fetchSaves(Session s, CloudCallback<List<RemoteSave>> cb) {
-        HttpRequest req = restRequest(s, "/rest/v1/saves?select=slot,data,saved_at&user_id=eq." + enc(s.userId))
-                .GET().build();
+        Net.HttpRequest req = restRequest(s, Net.HttpMethods.GET,
+                "/rest/v1/saves?select=slot,data,saved_at&user_id=eq." + enc(s.userId)).build();
         send(req, (code, text) -> {
             if (code >= 300) return fail(cb, errorMessage(parse(text), code));
             List<RemoteSave> list = new ArrayList<>();
@@ -88,22 +90,26 @@ public class SupabaseClient {
     }
 
     public void deleteSaves(Session s, CloudCallback<Void> cb) {
-        HttpRequest req = restRequest(s, "/rest/v1/saves?user_id=eq." + enc(s.userId)).DELETE().build();
+        Net.HttpRequest req = restRequest(s, Net.HttpMethods.DELETE, "/rest/v1/saves?user_id=eq." + enc(s.userId)).build();
         send(req, (code, text) -> code >= 300 ? fail(cb, errorMessage(parse(text), code)) : ok(cb, null), cb);
     }
 
-    private HttpRequest authRequest(String path, String body) {
-        return HttpRequest.newBuilder(URI.create(config.url + path))
-                .timeout(TIMEOUT)
+    private Net.HttpRequest authRequest(String path, String body) {
+        return new HttpRequestBuilder().newRequest()
+                .method(Net.HttpMethods.POST)
+                .url(config.url + path)
+                .timeout(TIMEOUT_MS)
                 .header("apikey", config.anonKey)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                .content(body)
                 .build();
     }
 
-    private HttpRequest.Builder restRequest(Session s, String path) {
-        return HttpRequest.newBuilder(URI.create(config.url + path))
-                .timeout(TIMEOUT)
+    private HttpRequestBuilder restRequest(Session s, String method, String path) {
+        return new HttpRequestBuilder().newRequest()
+                .method(method)
+                .url(config.url + path)
+                .timeout(TIMEOUT_MS)
                 .header("apikey", config.anonKey)
                 .header("Authorization", "Bearer " + s.accessToken)
                 .header("Content-Type", "application/json");
@@ -113,25 +119,34 @@ public class SupabaseClient {
         Runnable handle(int code, String body);
     }
 
-    private <T> void send(HttpRequest req, Handler handler, CloudCallback<T> cb) {
+    private <T> void send(Net.HttpRequest req, Handler handler, CloudCallback<T> cb) {
         if (!isEnabled()) {
             callbackThread.execute(() -> cb.onError("Supabase belum diatur (assets/data/supabase.json)."));
             return;
         }
-        http.sendAsync(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
-                .whenComplete((res, err) -> {
-                    Runnable r;
-                    if (err != null || res == null) {
-                        r = () -> cb.onError("Tidak bisa terhubung ke server. Cek internet.");
-                    } else {
-                        try {
-                            r = handler.handle(res.statusCode(), res.body());
-                        } catch (RuntimeException e) {
-                            r = () -> cb.onError("Jawaban server tidak dikenali.");
-                        }
-                    }
-                    callbackThread.execute(r);
-                });
+        Gdx.net.sendHttpRequest(req, new Net.HttpResponseListener() {
+            @Override
+            public void handleHttpResponse(Net.HttpResponse res) {
+                Runnable r;
+                try {
+                    int code = res.getStatus().getStatusCode();
+                    r = handler.handle(code, res.getResultAsString());
+                } catch (RuntimeException e) {
+                    r = () -> cb.onError("Jawaban server tidak dikenali.");
+                }
+                callbackThread.execute(r);
+            }
+
+            @Override
+            public void failed(Throwable t) {
+                callbackThread.execute(() -> cb.onError("Tidak bisa terhubung ke server. Cek internet."));
+            }
+
+            @Override
+            public void cancelled() {
+                callbackThread.execute(() -> cb.onError("Permintaan dibatalkan."));
+            }
+        });
     }
 
     private static <T> Runnable ok(CloudCallback<T> cb, T value) {
@@ -155,8 +170,12 @@ public class SupabaseClient {
         JsonValue user = v.get("user");
         String id = user != null ? user.getString("id", null) : null;
         String email = user != null ? user.getString("email", fallbackEmail) : fallbackEmail;
+        JsonValue meta = user != null ? user.get("user_metadata") : null;
+        String username = meta != null ? meta.getString("username", null) : null;
         long expires = System.currentTimeMillis() + v.getLong("expires_in", 3600L) * 1000L;
-        return new Session(id, email, v.getString("access_token", null), v.getString("refresh_token", null), expires);
+        Session s = new Session(id, email, v.getString("access_token", null), v.getString("refresh_token", null), expires);
+        s.username = username;
+        return s;
     }
 
     static String errorMessage(JsonValue v, int code) {
@@ -186,7 +205,24 @@ public class SupabaseClient {
         return "Gagal (kode " + code + ").";
     }
 
-    private static String enc(String s) {
-        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    // URL-encode manual (UTF-8) karena java.net.URLEncoder tidak tersedia di browser.
+    static String enc(String s) {
+        StringBuilder out = new StringBuilder();
+        byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+        for (byte bt : bytes) {
+            int c = bt & 0xff;
+            boolean safe = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                    || c == '-' || c == '_' || c == '.' || c == '*';
+            if (safe) {
+                out.append((char) c);
+            } else if (c == ' ') {
+                out.append('+');
+            } else {
+                out.append('%').append(HEX[c >> 4]).append(HEX[c & 0xf]);
+            }
+        }
+        return out.toString();
     }
+
+    private static final char[] HEX = "0123456789ABCDEF".toCharArray();
 }

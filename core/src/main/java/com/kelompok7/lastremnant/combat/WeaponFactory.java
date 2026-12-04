@@ -10,9 +10,18 @@ public final class WeaponFactory {
             case Knife.ID:
                 return new Knife();
             case Pistol.ID: {
-                Pistol p = new Pistol();
-                int loaded = ammo < 0 ? p.getMagazineSize() : Math.min(ammo, p.getMagazineSize());
+                int loaded = ammo < 0 ? Pistol.magazine() : Math.min(ammo, Pistol.magazine());
                 return new Pistol(loaded, Math.max(0, reserve));
+            }
+            // [W5 Iqbal] senjata baru di perpustakaan
+            case Crowbar.ID:
+                return new Crowbar();
+            case FireAxe.ID:
+                return new FireAxe();
+            case Shotgun.ID: {
+                Shotgun s = new Shotgun();
+                int loaded = ammo < 0 ? s.getMagazineSize() : Math.min(ammo, s.getMagazineSize());
+                return new Shotgun(loaded, Math.max(0, reserve));
             }
             default:
                 throw new IllegalArgumentException("Senjata tidak dikenal: " + weaponId);
@@ -20,6 +29,7 @@ public final class WeaponFactory {
     }
 
     public static boolean isKnown(String weaponId) {
-        return Knife.ID.equals(weaponId) || Pistol.ID.equals(weaponId);
+        return Knife.ID.equals(weaponId) || Pistol.ID.equals(weaponId) || Crowbar.ID.equals(weaponId)
+                || FireAxe.ID.equals(weaponId) || Shotgun.ID.equals(weaponId);
     }
 }

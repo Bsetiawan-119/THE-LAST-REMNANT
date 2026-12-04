@@ -23,7 +23,7 @@ public class Player extends Entity {
     private boolean interactRequested;
     private float stateTime;
 
-    private final Health health = new Health(6);
+    private final Health health = new Health(Constants.PLAYER_MAX_HP, Constants.PLAYER_MAX_ARMOR);
     private final Inventory inventory = new Inventory();
     private final Array<Attack> pendingAttacks = new Array<>();
     private boolean attackRequested;
@@ -69,6 +69,11 @@ public class Player extends Entity {
 
     public void requestNextWeapon() {
         inventory.selectNext();
+    }
+
+    // [W5 Iqbal] scroll mouse ke atas
+    public void requestPreviousWeapon() {
+        inventory.selectPrevious();
     }
 
     public void requestPickup() {

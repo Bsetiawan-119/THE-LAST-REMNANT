@@ -293,7 +293,7 @@ public class EndingScreen extends ScreenAdapter {
         credits.clearChildren();
         credits.setVisible(true);
         Table roll = new Table();
-        String[] rows = {"THE LAST REMNANT", "", "Kelompok 7", Constants.CREDIT, "", "Cerita, kode, gambar, dan suara",
+        String[] rows = {"THE LAST REMNANT", "", "Kelompok 7", "", "Cerita, kode, gambar, dan suara",
                 "dibuat oleh Kelompok 7", "", "Terima kasih sudah bermain."};
         for (String r : rows) {
             Label l = new Label(r, r.equals("THE LAST REMNANT") ? st.warm : st.body);

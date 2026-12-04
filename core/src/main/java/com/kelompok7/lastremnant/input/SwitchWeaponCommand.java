@@ -4,8 +4,11 @@ import com.kelompok7.lastremnant.entity.Player;
 
 public final class SwitchWeaponCommand implements Command {
     private static final int NEXT = -1;
+    private static final int PREVIOUS = -2;
 
     public static final SwitchWeaponCommand NEXT_WEAPON = new SwitchWeaponCommand(NEXT);
+    // [W5 Iqbal] scroll mouse ke atas
+    public static final SwitchWeaponCommand PREVIOUS_WEAPON = new SwitchWeaponCommand(PREVIOUS);
 
     private final int slot;
 
@@ -22,6 +25,8 @@ public final class SwitchWeaponCommand implements Command {
     public void execute(Player player) {
         if (slot == NEXT) {
             player.requestNextWeapon();
+        } else if (slot == PREVIOUS) {
+            player.requestPreviousWeapon();
         } else {
             player.requestSelectSlot(slot);
         }
@@ -29,6 +34,8 @@ public final class SwitchWeaponCommand implements Command {
 
     @Override
     public String toString() {
-        return slot == NEXT ? "SwitchWeaponCommand(next)" : "SwitchWeaponCommand(" + slot + ")";
+        if (slot == NEXT) return "SwitchWeaponCommand(next)";
+        if (slot == PREVIOUS) return "SwitchWeaponCommand(previous)";
+        return "SwitchWeaponCommand(" + slot + ")";
     }
 }

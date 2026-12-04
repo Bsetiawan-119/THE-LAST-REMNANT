@@ -7,7 +7,7 @@ Status: siap review · Cek dulu: `./gradlew core:test` · Coba langsung: `./grad
    (aksi dialog baru `stage:maps/perpustakaan_arsip.tmx` di node terakhir `s1_tv_rekaman`).
 2. Banner "STAGE 2 · Perpustakaan Arsip Kota" muncul, lalu dialog `s2_masuk`. Zentra memastikan: *"Ini... perpustakaan?"*
 3. Aula (hub) punya 6 pintu bernomor. Tekan **E** di depan pintu untuk masuk. Pintu II–VI terkunci sampai kuncinya didapat.
-4. Setiap kali Zentra **keluar dari ruangan**, 5 Penghapus muncul di aula. Gelombang lama diganti, jadi musuh tidak menumpuk.
+4. Tiga Penghapus berpatroli setelah intro. Setiap kali Zentra **keluar dari ruangan**, hingga tujuh Penghapus menggantikan gelombang sebelumnya di aula.
 5. Setiap kunci menyimpan checkpoint. Kalau Zentra tumbang, ia kembali ke titik itu, bukan ke awal stage.
 
 | Pintu | Ruangan | Teka-teki | Petunjuk | Hadiah |
@@ -46,7 +46,7 @@ Status: siap review · Cek dulu: `./gradlew core:test` · Coba langsung: `./grad
 ## File yang diubah
 | File | Perubahan |
 |---|---|
-| `screens/GameScreen.java` | objek `puzzle` & `spawn`, gelombang 5 musuh saat keluar ruangan, aksi `stage` & `checkpoint`, intro stage dari properti peta, kamera dikunci ke ruangan, perbaikan HUD tujuan setelah respawn |
+| `screens/GameScreen.java` | objek `puzzle` & `spawn`, gelombang musuh saat intro selesai dan saat keluar ruangan, aksi `stage` & `checkpoint`, intro stage dari properti peta, kamera dikunci ke ruangan, perbaikan HUD tujuan setelah respawn |
 | `world/Warp.java` | `requiresFlag`, `lockedText`, `lockedLabel`, `trigger` (konstruktor lama tetap ada) |
 | `world/InspectPoint.java` | `doneFlag`, `doneText` (teka-teki yang sudah selesai tidak diulang) |
 | `world/World.java` | `getProperty()` untuk properti peta |

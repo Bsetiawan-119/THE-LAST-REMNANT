@@ -60,4 +60,25 @@ public class CloudLogicTest {
         assertEquals("RT", s.refreshToken);
         assertTrue(s.expiresAt > System.currentTimeMillis());
     }
+
+    @Test
+    public void usernameDibacaDariMetadata() {
+        String body = "{\"access_token\":\"AT\",\"refresh_token\":\"RT\",\"expires_in\":3600,"
+                + "\"user\":{\"id\":\"uid-2\",\"email\":\"z@k.id\",\"user_metadata\":{\"username\":\"2506644753\"}}}";
+        Session s = SupabaseClient.toSession(new JsonReader().parse(body), "lain@x.id");
+        assertEquals("2506644753", s.username);
+        assertEquals("2506644753", s.displayName());
+    }
+
+    @Test
+    public void tanpaUsernamePakaiDepanEmail() {
+        Session s = new Session("u", "zentra@gmail.com", "a", "r", 0L);
+        assertEquals("zentra", s.displayName());
+    }
+
+    @Test
+    public void idDiEncodeUntukUrl() {
+        assertEquals("a+b", SupabaseClient.enc("a b"));
+        assertEquals("uid-1", SupabaseClient.enc("uid-1"));
+    }
 }

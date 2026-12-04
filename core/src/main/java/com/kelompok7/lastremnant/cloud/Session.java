@@ -4,6 +4,7 @@ public class Session {
 
     public String userId;
     public String email;
+    public String username;
     public String accessToken;
     public String refreshToken;
     public long expiresAt;
@@ -17,6 +18,14 @@ public class Session {
         this.accessToken = accessToken;
         this.refreshToken = refreshToken;
         this.expiresAt = expiresAt;
+    }
+
+    /** Nama yang ditampilkan: username kalau ada, kalau tidak bagian depan email. */
+    public String displayName() {
+        if (username != null && !username.trim().isEmpty()) return username.trim();
+        if (email == null) return "Pemain";
+        int at = email.indexOf('@');
+        return at > 0 ? email.substring(0, at) : email;
     }
 
     public boolean isValid() {
