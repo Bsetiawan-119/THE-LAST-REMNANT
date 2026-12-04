@@ -22,6 +22,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.kelompok7.lastremnant.LastRemnantGame;
 import com.kelompok7.lastremnant.cloud.AccountService;
 import com.kelompok7.lastremnant.cloud.CloudCallback;
+import com.kelompok7.lastremnant.ui.FitToScreen;
 import com.kelompok7.lastremnant.ui.UiStyles;
 import com.kelompok7.lastremnant.util.Constants;
 
@@ -32,13 +33,15 @@ public class AccountScreen extends ScreenAdapter {
     private final UiStyles st;
     private final Stage stage;
     private final Table root = new Table();
+    // kotak form; diperkecil otomatis supaya selalu muat
+    private Table box;
     private final Label message;
     private final Array<Label> buttons = new Array<>();
     private final Image curtain;
     private TextField usernameField;
     private TextField emailField;
     private TextField passwordField;
-    /** false = form MASUK, true = form DAFTAR */
+    // false = form MASUK, true = form DAFTAR
     private boolean registerMode;
     private boolean busy;
     private boolean leaving;
@@ -65,13 +68,13 @@ public class AccountScreen extends ScreenAdapter {
     }
 
     private void build() {
-        root.clearChildren();
+        if (box != null) box.remove();
         buttons.clear();
         usernameField = null;
         emailField = null;
         passwordField = null;
 
-        Table box = new Table();
+        box = new Table();
         box.setBackground(st.panel);
         box.pad(16, 22, 14, 22);
 
@@ -132,7 +135,10 @@ public class AccountScreen extends ScreenAdapter {
                     : "[Tab] pindah kolom   [Enter] masuk   [Esc] kembali"), st.dim)).left().padTop(8).row();
         }
         box.add(message).width(420).left().padTop(10);
-        root.add(box);
+        stage.addActor(box);
+        // perkecil otomatis kalau tidak muat di layar (mis. di browser)
+        FitToScreen.fit(box, 8f);
+        if (curtain != null) curtain.toFront();
         TextField first = usernameField != null ? usernameField : emailField;
         if (first != null) stage.setKeyboardFocus(first);
     }

@@ -28,17 +28,18 @@ import com.kelompok7.lastremnant.entity.CharacterSprites;
 import com.kelompok7.lastremnant.entity.Direction;
 import com.kelompok7.lastremnant.profile.Costume;
 import com.kelompok7.lastremnant.ui.ConfirmDialog;
+import com.kelompok7.lastremnant.ui.FitToScreen;
 import com.kelompok7.lastremnant.ui.UiStyles;
 import com.kelompok7.lastremnant.util.Constants;
 
-/**
- * Layar Profil: info akun (username / tamu), tombol keluar akun dengan konfirmasi,
- * dan lemari kostum Zentra. Kiri = daftar kostum berbentuk foto profil bulat,
- * kanan = pratinjau Zentra memakai kostum itu (berjalan & berputar).
- */
+// Layar Profil: info akun (username / tamu), tombol keluar akun dengan konfirmasi,
+// dan lemari kostum Zentra. Kiri = daftar kostum berbentuk foto profil bulat,
+// kanan = pratinjau Zentra memakai kostum itu (berjalan & berputar).
 public class ProfileScreen extends ScreenAdapter {
     private static final Color ONLINE = new Color(0x5BD67AFF);
     private static final Color OFFLINE = new Color(0x8A8498FF);
+
+    private static final float DESC_WIDTH = 190f;
 
     private final LastRemnantGame game;
     private final GameAssets assets;
@@ -46,6 +47,8 @@ public class ProfileScreen extends ScreenAdapter {
     private final UiStyles st;
     private final Stage stage;
     private final Table root = new Table();
+    // isi layar; diperkecil otomatis supaya selalu muat
+    private final Table content = new Table();
     private final Label message;
     private final Image curtain;
     private final PreviewActor preview = new PreviewActor();
@@ -65,6 +68,7 @@ public class ProfileScreen extends ScreenAdapter {
         root.setFillParent(true);
         root.setBackground(st.solid(new Color(0.05f, 0.04f, 0.08f, 1f)));
         stage.addActor(root);
+        stage.addActor(content);
         build();
         curtain = st.fadeCurtain();
         stage.addActor(curtain);
@@ -73,20 +77,24 @@ public class ProfileScreen extends ScreenAdapter {
     // ------------------------------------------------------------------ tata letak
 
     private void build() {
-        root.clearChildren();
-        root.pad(16, 24, 12, 24).top();
+        content.clearChildren();
 
         Label title = new Label("PROFIL", st.warm);
         title.setFontScale(1.6f);
-        root.add(title).left().row();
-        root.add(buildAccountCard()).growX().padTop(8).row();
-        root.add(buildWardrobe()).growX().padTop(10).row();
+        content.add(title).left().row();
+        content.add(buildAccountCard()).fillX().padTop(8).row();
+        content.add(buildWardrobe()).fillX().padTop(10).row();
 
         Table bottom = new Table();
         bottom.add(button("KEMBALI", this::back)).left();
-        bottom.add(message).left().padLeft(18).expandX();
+        // lebar pesan dibuat tetap supaya layar tidak ikut zoom saat pesan berganti
+        message.setEllipsis(true);
+        bottom.add(message).width(200).left().padLeft(18).expandX();
         bottom.add(new Label(UiStyles.escape("[W/S] pilih  [A/D] putar  [Enter] pakai  [Esc] kembali"), st.dim)).right();
-        root.add(bottom).growX().padTop(10).expandY().bottom();
+        content.add(bottom).fillX().padTop(10);
+
+        // perkecil otomatis kalau tidak muat di layar (mis. di browser)
+        FitToScreen.fit(content, 8f);
     }
 
     private Table buildAccountCard() {
@@ -170,12 +178,23 @@ public class ProfileScreen extends ScreenAdapter {
         look.add(stageBox).padRight(14);
 
         Table detail = new Table();
+        // ukuran area teks dibuat tetap (pakai kostum yang tulisannya paling panjang),
+        // jadi layar tidak ikut membesar/mengecil saat ganti kostum
+        float descHeight = 0f;
+        for (Costume c : all) {
+            Label probe = new Label(UiStyles.escape(c.description), st.body);
+            probe.setWrap(true);
+            probe.setWidth(DESC_WIDTH);
+            probe.layout();
+            descHeight = Math.max(descHeight, probe.getPrefHeight());
+        }
         Label name = new Label(UiStyles.escape(shown.displayName), st.warm);
         name.setFontScale(1.4f);
-        detail.add(name).left().row();
+        detail.add(name).width(DESC_WIDTH).left().row();
         Label desc = new Label(UiStyles.escape(shown.description), st.body);
         desc.setWrap(true);
-        detail.add(desc).width(190).left().padTop(6).row();
+        desc.setAlignment(com.badlogic.gdx.utils.Align.topLeft);
+        detail.add(desc).width(DESC_WIDTH).height(descHeight).left().top().padTop(6).row();
         if (shown == worn) {
             detail.add(new Label("Sedang dipakai", st.accent)).left().padTop(12).row();
         } else {
@@ -187,7 +206,7 @@ public class ProfileScreen extends ScreenAdapter {
         return panel;
     }
 
-    /** Foto profil bulat + bingkai; titik hijau kalau akun tersambung. */
+    // Foto profil bulat + bingkai; titik hijau kalau akun tersambung.
     private Stack avatar(String pictureKey, String ringKey, boolean onlineDot) {
         Stack s = new Stack();
         s.add(new Image(assets.region(pictureKey)));
@@ -203,7 +222,7 @@ public class ProfileScreen extends ScreenAdapter {
         return s;
     }
 
-    /** Tombol dengan huruf lebih kecil (dipakai di kartu akun). Ubah 0.85f untuk atur ukurannya. */
+    // Tombol dengan huruf lebih kecil (dipakai di kartu akun). Ubah 0.85f untuk atur ukurannya.
     private Label smallButton(String text, Runnable action) {
         Label b = button(text, action);
         b.setFontScale(0.85f);
@@ -252,7 +271,7 @@ public class ProfileScreen extends ScreenAdapter {
         game.setCostume(c);
         assets.play("confirm", 0.8f, 1.1f);
         build();
-        message.setText(UiStyles.escape("Zentra sekarang memakai " + c.displayName + "."));
+        message.setText("");
     }
 
     private void askSignOut() {
@@ -356,7 +375,7 @@ public class ProfileScreen extends ScreenAdapter {
 
     // iwan: [COSTUM] pratinjau: Zentra ukuran besar yang berjalan di tempat dan berputar arah
     private final class PreviewActor extends Actor {
-        static final int SCALE = 5;
+        static final int SCALE = 4;
         static final float W = Constants.CHAR_FRAME_W * SCALE + 20;
         static final float H = Constants.CHAR_FRAME_H * SCALE + 14;
         private final Direction[] order = {Direction.DOWN, Direction.LEFT, Direction.UP, Direction.RIGHT};

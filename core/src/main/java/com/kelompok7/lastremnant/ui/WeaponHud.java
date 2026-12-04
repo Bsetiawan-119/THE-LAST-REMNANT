@@ -16,10 +16,8 @@ import com.kelompok7.lastremnant.combat.Weapon;
 
 import java.util.function.Function;
 
-/**
- * [W5 Iqbal] HUD senjata di kiri bawah layar:
- * darah (HP), rompi, slot senjata (slot 1 = pisau) dan peluru senjata yang sedang dipegang.
- */
+// [W5 Iqbal] HUD senjata di kiri bawah layar:
+// darah (HP), rompi, slot senjata (slot 1 = pisau) dan peluru senjata yang sedang dipegang.
 public class WeaponHud {
     private static final Color HP_FULL = new Color(0xE0504AFF);
     private static final Color HP_LOW = new Color(0xFF8A3CFF);
@@ -45,7 +43,7 @@ public class WeaponHud {
     private final Label weaponName;
     private final Label ammoLabel;
 
-    /** ringkasan keadaan terakhir; tampilan hanya disusun ulang kalau ada yang berubah */
+    // ringkasan keadaan terakhir; tampilan hanya disusun ulang kalau ada yang berubah
     private String lastState = "";
 
     public WeaponHud(Stage stage, UiStyles st, Function<String, TextureRegion> regions,

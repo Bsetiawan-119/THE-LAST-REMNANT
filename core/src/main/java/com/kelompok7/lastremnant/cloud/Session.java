@@ -20,7 +20,7 @@ public class Session {
         this.expiresAt = expiresAt;
     }
 
-    /** Nama yang ditampilkan: username kalau ada, kalau tidak bagian depan email. */
+    // Nama yang ditampilkan: username kalau ada, kalau tidak bagian depan email.
     public String displayName() {
         if (username != null && !username.trim().isEmpty()) return username.trim();
         if (email == null) return "Pemain";

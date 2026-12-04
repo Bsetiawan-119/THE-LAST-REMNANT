@@ -11,10 +11,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
-/**
- * Kotak tanya "yakin atau tidak" di tengah layar (mis. sebelum keluar akun).
- * Keyboard: Kiri/Kanan pilih, Enter pilih tombol, Y = ya, N / Esc = batal.
- */
+// Kotak tanya "yakin atau tidak" di tengah layar (mis. sebelum keluar akun).
+// Keyboard: Kiri/Kanan pilih, Enter pilih tombol, Y = ya, N / Esc = batal.
 public class ConfirmDialog extends Table {
     private final UiStyles st;
     private final Runnable onYes;
@@ -107,7 +105,7 @@ public class ConfirmDialog extends Table {
         remove();
     }
 
-    /** Dipanggil dari InputAdapter layar; mengembalikan true kalau tombol dipakai dialog. */
+    // Dipanggil dari InputAdapter layar; mengembalikan true kalau tombol dipakai dialog.
     public boolean handleKey(int keycode) {
         if (!isOpen()) return false;
         switch (keycode) {

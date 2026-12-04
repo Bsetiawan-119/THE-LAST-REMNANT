@@ -4,7 +4,7 @@ import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
 import com.kelompok7.lastremnant.LastRemnantGame;
 
-/** Launcher versi browser (dipakai saat build web dengan TeaVM). */
+// Launcher versi browser (dipakai saat build web dengan TeaVM).
 public class TeaVMLauncher {
     public static void main(String[] args) {
         WebApplicationConfiguration config = new WebApplicationConfiguration();

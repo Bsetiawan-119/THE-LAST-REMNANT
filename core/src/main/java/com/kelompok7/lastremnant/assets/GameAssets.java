@@ -133,7 +133,7 @@ public class GameAssets implements Disposable {
         return rawCharacterSprites(key);
     }
 
-    /** Sprite tanpa pengalihan kostum (dipakai pratinjau kostum di layar Profil). */
+    // Sprite tanpa pengalihan kostum (dipakai pratinjau kostum di layar Profil).
     public CharacterSprites rawCharacterSprites(String key) {
         CharacterSprites s = characters.get(key);
         if (s == null) {

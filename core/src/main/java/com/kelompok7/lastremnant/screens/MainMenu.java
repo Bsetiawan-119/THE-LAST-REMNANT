@@ -171,20 +171,15 @@ public class MainMenu extends ScreenAdapter {
         if (itemLabels.size > 0) select(selected, false);
     }
 
+    // status akun di bawah menu dihilangkan; status akun cukup terlihat di pojok kanan atas
     private void refreshStatus() {
         if (statusLabel == null) return;
-        com.kelompok7.lastremnant.cloud.AccountService acc = game.getAccount();
-        String text;
-        if (!acc.isCloudAvailable()) text = "Mode offline (Supabase belum diatur)";
-        else if (acc.isLoggedIn()) text = "Masuk sebagai " + acc.getUsername() + " - progres tersimpan online";
-        else text = "Belum masuk akun - progres hanya di laptop ini";
-        String extra = acc.getStatus();
-        statusLabel.setText(UiStyles.escape(extra == null || extra.isEmpty() ? text : text + "  |  " + extra));
+        statusLabel.setText("");
     }
 
     private static final Color ONLINE = new Color(0x5BD67AFF);
 
-    /** Isi pojok kanan atas sesuai status akun. Hanya ada di menu awal, tidak di dalam game. */
+    // Isi pojok kanan atas sesuai status akun. Hanya ada di menu awal, tidak di dalam game.
     private void rebuildCorner() {
         corner.clearChildren();
         com.kelompok7.lastremnant.cloud.AccountService acc = game.getAccount();
@@ -238,7 +233,7 @@ public class MainMenu extends ScreenAdapter {
         corner.add(badge);
     }
 
-    /** Klik badge = buka Profil. Klik di dalam {@code exclude} (tombol MASUK) diabaikan di sini. */
+    // Klik badge = buka Profil. Klik di dalam exclude (tombol MASUK) diabaikan di sini.
     private ClickListener cornerClick(Table badge, Actor exclude, Color idle, Color hover, Runnable action) {
         return new ClickListener() {
             @Override

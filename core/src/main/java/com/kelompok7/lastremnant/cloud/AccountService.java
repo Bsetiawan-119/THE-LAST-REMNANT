@@ -48,7 +48,7 @@ public class AccountService {
         return isLoggedIn() ? session.email : null;
     }
 
-    /** Username yang tampil di pojok kanan atas menu (null kalau belum masuk). */
+    // Username yang tampil di pojok kanan atas menu (null kalau belum masuk).
     public String getUsername() {
         return isLoggedIn() ? session.displayName() : null;
     }
