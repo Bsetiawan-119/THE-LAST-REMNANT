@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ObjectMap;
 import com.kelompok7.lastremnant.entity.CharacterSprites;
-import com.kelompok7.lastremnant.profile.Costume;
 import com.kelompok7.lastremnant.util.Constants;
 
 public class GameAssets implements Disposable {
@@ -29,10 +28,7 @@ public class GameAssets implements Disposable {
 
             // [W5 Iqbal] senjata & perlengkapan perpustakaan
             "weapon_crowbar", "weapon_axe", "weapon_shotgun",
-            "supply_armor", "supply_medkit", "supply_ammo_pistol", "supply_ammo_shotgun",
-
-            // iwan: [COSTUM] sprite kostum Zentra (tools/generate_costume_assets.py)
-            "zentra_hoodie", "zentra_kalpa"
+            "supply_armor", "supply_medkit", "supply_ammo_pistol", "supply_ammo_shotgun"
     };
     private static final String[] BACKGROUNDS = {
             "ending_a", "ending_b", "ending_c", "bg_wake", "bg_kalpataru",
@@ -40,7 +36,7 @@ public class GameAssets implements Disposable {
     };
     private static final String[] PORTRAITS = {
             "exitium", "kruk_fused", "kalpataru", "zentra_awake", "kruk", "sari", "zentra",
-            "darto", "zentra_mask", "zentra_hoodie", "zentra_kalpa"
+            "darto", "zentra_mask"
     };
     private static final String[] UI = {
             "panel", "tag", "cursor", "slot_empty", "slot_full", "vignette", "pixel",
@@ -48,10 +44,7 @@ public class GameAssets implements Disposable {
 
             "puzzle_panel", "puzzle_dial_sel",
             "puzzle_emblem_kenang", "puzzle_emblem_sesal", "puzzle_emblem_rindu",
-            "sky_crack", "logo_dream", "menu_sky_dream",
-
-            // iwan: [COSTUM] foto profil & bingkainya
-            "pp_default", "pp_hoodie", "pp_kalpa", "pp_guest", "pp_ring_on", "pp_ring_off", "pp_ring_sel"
+            "sky_crack", "logo_dream", "menu_sky_dream"
     };
     private static final String[] SFX = {"blip", "select", "confirm", "scan", "journal",
             "slash", "shot", "reload", "pickup", "empty",
@@ -64,8 +57,6 @@ public class GameAssets implements Disposable {
     private final ObjectMap<String, TextureRegion> regions = new ObjectMap<>();
     private final ObjectMap<String, CharacterSprites> characters = new ObjectMap<>();
     private BitmapFont font;
-    // iwan: [COSTUM] kostum Zentra yang sedang dipakai: "zentra" dan "portrait_zentra" diarahkan ke sini
-    private Costume costume = Costume.DEFAULT;
     private float sfxVolume = 0.7f;
 
     public void loadAll() {
@@ -118,23 +109,7 @@ public class GameAssets implements Disposable {
         return out;
     }
 
-    // iwan: [COSTUM] ganti kostum Zentra; semua yang memakai sprite/potret "zentra" ikut berganti
-    public void setCostume(Costume costume) {
-        this.costume = costume == null ? Costume.DEFAULT : costume;
-    }
-
-    public Costume getCostume() {
-        return costume;
-    }
-
     public CharacterSprites characterSprites(String key) {
-        // iwan: [COSTUM] sprite Zentra di dalam game ikut kostum yang dipilih
-        if ("zentra".equals(key)) key = costume.spriteKey;
-        return rawCharacterSprites(key);
-    }
-
-    /** Sprite tanpa pengalihan kostum (dipakai pratinjau kostum di layar Profil). */
-    public CharacterSprites rawCharacterSprites(String key) {
         CharacterSprites s = characters.get(key);
         if (s == null) {
             s = new CharacterSprites(texture(key), Constants.CHAR_FRAME_W, Constants.CHAR_FRAME_H,
@@ -145,11 +120,9 @@ public class GameAssets implements Disposable {
     }
 
     public TextureRegion portrait(String key) {
-        // iwan: [COSTUM] potret Zentra saat DIALOG ikut kostum yang dipilih
-        if ("portrait_zentra".equals(key)) key = costume.portraitKey;
         if (key == null || !paths.containsKey(key)) return null;
         Texture t = texture(key);
-        if (t.getHeight() == Constants.CHAR_FRAME_H * 4) return rawCharacterSprites(key).getPortrait();
+        if (t.getHeight() == Constants.CHAR_FRAME_H * 4) return characterSprites(key).getPortrait();
         return region(key);
     }
 
