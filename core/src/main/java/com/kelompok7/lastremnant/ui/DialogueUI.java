@@ -27,6 +27,8 @@ public class DialogueUI {
     private static final float PANEL_W = 600f;
     private static final float PANEL_H = 100f;
     private static final float PORTRAIT_TARGET = 64f;
+    // lebar maksimum teks pilihan; teks yang lebih panjang turun ke baris baru (tidak kepotong layar)
+    private static final float CHOICE_TEXT_MAX_W = PANEL_W - 60f;
     private static final String HIDDEN = "[#00000000]";
 
     private final UiStyles st;
@@ -92,7 +94,7 @@ public class DialogueUI {
 
         root.setFillParent(true);
         root.bottom().padBottom(10);
-        root.add(choiceBox).right().padRight(30).padBottom(8).row();
+        root.add(choiceBox).center().padBottom(8).row();
         root.add(nameTag).left().padLeft(30).padBottom(-6).row();
         root.add(panel).width(PANEL_W).height(PANEL_H);
         root.setVisible(false);
@@ -289,8 +291,12 @@ public class DialogueUI {
                     confirm();
                 }
             });
-            choiceBox.add(cursor).size(8).padRight(5);
-            choiceBox.add(label).left().padTop(i == 0 ? 0 : 3).row();
+            float rowPad = i == 0 ? 0 : 3;
+            float textW = Math.min(label.getPrefWidth(), CHOICE_TEXT_MAX_W);
+            label.setWrap(true);
+            label.setAlignment(Align.topLeft);
+            choiceBox.add(cursor).size(8).top().padTop(rowPad + 5).padRight(5);
+            choiceBox.add(label).width(textW).left().padTop(rowPad).row();
             choiceCursors.add(cursor);
             choiceLabels.add(label);
         }
