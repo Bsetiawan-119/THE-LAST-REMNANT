@@ -340,14 +340,6 @@ teavm/          launcher web
 tools/          skrip Python pembuat aset
 docs/           panduan & pratinjau peta
 ```
- 
-| Anggota | Tanggung jawab |
-|---|---|
-| **Iqbal** | Core gameplay, world, collision, input, senjata |
-| **Carlos** | Dialog, cerita, NPC, aset & naskah |
-| **Insan** | Puzzle, memori, jurnal, quest, musuh |
-| **Setiawan** | UI, alur layar, state, save/checkpoint |
- 
 ---
  
 <p align="center"><i>"Sakit. Tapi punya saya."</i></p>
